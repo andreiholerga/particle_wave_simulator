@@ -41,6 +41,10 @@ float abs_complex(Complex a){
     return (sqrt(a.real * a.real + a.imag * a.imag));
 }
 
+float arg_complex(Complex a){
+    return (atan2(a.imag, a.real)); // argument in radians
+}
+
 void test_complex(){
     // addition test
     assert(((add_complex((Complex){1,1},(Complex){1,-1})).real==2 && (add_complex((Complex){1,1},(Complex){1,-1})).imag==0));
@@ -56,6 +60,9 @@ void test_complex(){
 
     // complex abs test
     assert(fabs((abs_complex((Complex){2,5})-(5.39)))<0.01);
+
+    // complex arg text
+    assert(fabs((arg_complex((Complex){2,5})-(1.19)))<0.01);
 }
 
 int main(void)
