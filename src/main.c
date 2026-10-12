@@ -45,6 +45,14 @@ float arg_complex(Complex a){
     return (atan2(a.imag, a.real)); // argument in radians
 }
 
+Complex log_complex(Complex a){
+    // log in base e
+    return (Complex){
+        log(abs_complex(a)), // real part
+        arg_complex(a)       // imaginary part
+    }; 
+}
+
 void test_complex(){
     // addition test
     assert(((add_complex((Complex){1,1},(Complex){1,-1})).real==2 && (add_complex((Complex){1,1},(Complex){1,-1})).imag==0));
@@ -63,6 +71,9 @@ void test_complex(){
 
     // complex arg text
     assert(fabs((arg_complex((Complex){2,5})-(1.19)))<0.01);
+
+    // complex log text
+    assert(fabs((log_complex((Complex){2,5}).imag-(1.19)))<0.01 && (log_complex((Complex){2,5}).real-(1.68))<0.01);
 }
 
 int main(void)
