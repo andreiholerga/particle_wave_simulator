@@ -1,0 +1,7 @@
+How to build the project:
+    1. install cmake
+    2. run: cmake -B build
+    3. run: cmake --build build
+
+How to run the project:
+    1. run: ./build/sim
