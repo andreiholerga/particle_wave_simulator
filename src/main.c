@@ -53,6 +53,15 @@ Complex log_complex(Complex a){
     }; 
 }
 
+Complex pow_complex(Complex a, Complex p){
+    // a^p
+    Complex exp = multiply_complex(log_complex(a),p);
+    Complex result = multiply_complex((Complex){pow(M_E, exp.real),0}, (Complex){cos(exp.imag), sin(exp.imag)});
+    return result;
+}
+
+
+
 void test_complex(){
     // addition test
     assert(((add_complex((Complex){1,1},(Complex){1,-1})).real==2 && (add_complex((Complex){1,1},(Complex){1,-1})).imag==0));
@@ -73,7 +82,10 @@ void test_complex(){
     assert(fabs((arg_complex((Complex){2,5})-(1.19)))<0.01);
 
     // complex log text
-    assert(fabs((log_complex((Complex){2,5}).imag-(1.19)))<0.01 && (log_complex((Complex){2,5}).real-(1.68))<0.01);
+    assert(fabs((log_complex((Complex){2,5}).imag-(1.19)))<0.01 && fabs(log_complex((Complex){2,5}).real-(1.68))<0.01);
+
+    // complex pow
+    assert(fabs((pow_complex((Complex){2,5},(Complex){2,5}).real-(-0.0147)))<0.001 && fabs((pow_complex((Complex){2,5},(Complex){2,5}).imag-(-0.074)))<0.001);
 }
 
 int main(void)
