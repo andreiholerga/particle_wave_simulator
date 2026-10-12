@@ -31,6 +31,7 @@ Complex multiply_complex(Complex a, Complex b) {
 }   
 
 Complex divide_complex(Complex a, Complex b) {
+    if(b.real==0 || b.imag==0) return (Complex){INFINITY,INFINITY};
     return (Complex){
         (a.real * b.real + a.imag * b.imag) / (b.real * b.real + b.imag * b.imag), // real part
         (a.imag * b.real - a.real * b.imag) / (b.real * b.real + b.imag * b.imag) // imaginary part
@@ -55,9 +56,16 @@ Complex log_complex(Complex a){
 
 Complex pow_complex(Complex a, Complex p){
     // a^p
-    Complex exp = multiply_complex(log_complex(a),p);
-    Complex result = multiply_complex((Complex){pow(M_E, exp.real),0}, (Complex){cos(exp.imag), sin(exp.imag)});
+    Complex exp_val = multiply_complex(log_complex(a),p);
+    Complex result = multiply_complex((Complex){pow(M_E, exp_val.real),0}, (Complex){cos(exp_val.imag), sin(exp_val.imag)});
     return result;
+}
+
+Complex conj_complex(Complex a) {
+    return (Complex){ 
+        a.real, // real part
+        -a.imag // imaginary part
+    };
 }
 
 
@@ -84,8 +92,11 @@ void test_complex(){
     // complex log text
     assert(fabs((log_complex((Complex){2,5}).imag-(1.19)))<0.01 && fabs(log_complex((Complex){2,5}).real-(1.68))<0.01);
 
-    // complex pow
+    // complex pow test
     assert(fabs((pow_complex((Complex){2,5},(Complex){2,5}).real-(-0.0147)))<0.001 && fabs((pow_complex((Complex){2,5},(Complex){2,5}).imag-(-0.074)))<0.001);
+
+    // complex conjugate test
+    assert(conj_complex((Complex){2,5}).real==2 && conj_complex((Complex){2,5}).imag==-5);
 }
 
 int main(void)
