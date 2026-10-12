@@ -42,6 +42,10 @@ float abs_complex(Complex a){
     return (sqrt(a.real * a.real + a.imag * a.imag));
 }
 
+float abs_sq_complex(Complex a) {
+    return a.real * a.real + a.imag * a.imag;
+}
+
 float arg_complex(Complex a){
     return (atan2(a.imag, a.real)); // argument in radians
 }
@@ -97,6 +101,9 @@ void test_complex(){
 
     // complex conjugate test
     assert(conj_complex((Complex){2,5}).real==2 && conj_complex((Complex){2,5}).imag==-5);
+
+    // complex abs square
+    assert(fabs((abs_sq_complex((Complex){2,5})-(29)))<0.01);
 }
 
 int main(void)
