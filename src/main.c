@@ -10,16 +10,32 @@ typedef struct {
 } Complex;
 
 Complex add_complex(Complex a, Complex b) {
-    return (Complex){a.real + b.real, a.imag + b.imag};
+    return (Complex){
+        a.real + b.real, // real part
+        a.imag + b.imag  // imaginary part
+    }; 
 }   
 
 Complex subtract_complex(Complex a, Complex b) {
-    return (Complex){a.real - b.real, a.imag - b.imag};
+    return (Complex){
+        a.real - b.real, // real part
+        a.imag - b.imag  // imaginary part
+    }; 
 }   
 
 Complex multiply_complex(Complex a, Complex b) {
-    return (Complex){a.real * b.real - a.imag * b.imag, a.real * b.imag + a.imag * b.real};
+    return (Complex) {
+        a.real * b.real - a.imag * b.imag, // real part
+        a.real * b.imag + a.imag * b.real  // imaginary part
+    }; 
 }   
+
+Complex divide_complex(Complex a, Complex b) {
+    return (Complex){
+        (a.real * b.real + a.imag * b.imag) / (b.real * b.real + b.imag * b.imag), // real part
+        (a.imag * b.real - a.real * b.imag) / (b.real * b.real + b.imag * b.imag) // imaginary part
+    };
+}
 
 void test_complex(){
     // addition test
@@ -30,6 +46,9 @@ void test_complex(){
 
     // multiplication test
     assert(((multiply_complex((Complex){2,5},(Complex){4,-3})).real==23 && (multiply_complex((Complex){2,5},(Complex){4,-3})).imag==14));
+
+    // division test
+    assert(fabs((divide_complex((Complex){2,5},(Complex){4,-1})).real-(3.0/17))<0.0001 && fabs((divide_complex((Complex){2,5},(Complex){4,-1})).imag-(22.0/17))<0.0001);
 
 }
 
