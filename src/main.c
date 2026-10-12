@@ -37,6 +37,10 @@ Complex divide_complex(Complex a, Complex b) {
     };
 }
 
+float abs_complex(Complex a){
+    return (sqrt(a.real * a.real + a.imag * a.imag));
+}
+
 void test_complex(){
     // addition test
     assert(((add_complex((Complex){1,1},(Complex){1,-1})).real==2 && (add_complex((Complex){1,1},(Complex){1,-1})).imag==0));
@@ -50,6 +54,8 @@ void test_complex(){
     // division test
     assert(fabs((divide_complex((Complex){2,5},(Complex){4,-1})).real-(3.0/17))<0.0001 && fabs((divide_complex((Complex){2,5},(Complex){4,-1})).imag-(22.0/17))<0.0001);
 
+    // complex abs test
+    assert(fabs((abs_complex((Complex){2,5})-(5.39)))<0.01);
 }
 
 int main(void)
