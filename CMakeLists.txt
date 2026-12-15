@@ -1,19 +1,26 @@
 cmake_minimum_required(VERSION 3.14)
-project(ParticleWaveSimulator)
+project(ParticleWaveSimulator C)
 
 set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
+
+option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
 
 include(FetchContent)
 FetchContent_Declare(
     raylib
     URL https://github.com/raysan5/raylib/archive/refs/tags/5.0.tar.gz
 )
+FetchContent_Declare(
+    unity
+    URL https://github.com/ThrowTheSwitch/Unity/archive/refs/tags/v2.6.0.tar.gz
+)
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(raylib)
+FetchContent_MakeAvailable(raylib unity)
 
 add_library(math_lib STATIC src/math/complex.c)
 target_include_directories(math_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -21,6 +28,21 @@ if(NOT WIN32)
     target_link_libraries(math_lib PUBLIC m)
 endif()
 
-add_executable(sim src/main.c)
+if(ENABLE_COVERAGE)
+    if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+        target_compile_options(math_lib PRIVATE -fprofile-instr-generate -fcoverage-mapping -O0 -g)
+        target_link_options(math_lib PUBLIC -fprofile-instr-generate -fcoverage-mapping)
+    elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(math_lib PRIVATE --coverage -O0 -g)
+        target_link_options(math_lib PUBLIC --coverage)
+    endif()
+endif()
 
+add_executable(sim src/main.c)
 target_link_libraries(sim PRIVATE math_lib raylib)
+
+enable_testing()
+
+add_executable(test_complex tests/test_complex.c)
+target_link_libraries(test_complex PRIVATE math_lib unity)
+add_test(NAME complex_tests COMMAND test_complex)

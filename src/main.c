@@ -1,53 +1,7 @@
 #include "raylib.h"
-#include "math/complex.h"
-#include <math.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <assert.h>
-
-
-
-void test_complex(){
-    // addition test
-    assert(((add_complex((Complex){1,1},(Complex){1,-1})).real==2 && (add_complex((Complex){1,1},(Complex){1,-1})).imag==0));
-
-    // subtraction test
-    assert(((subtract_complex((Complex){1,1},(Complex){1,-1})).real==0 && (subtract_complex((Complex){1,1},(Complex){1,-1})).imag==2));
-
-    // multiplication test
-    assert(((multiply_complex((Complex){2,5},(Complex){4,-3})).real==23 && (multiply_complex((Complex){2,5},(Complex){4,-3})).imag==14));
-
-    // division test
-    assert(fabs((divide_complex((Complex){2,5},(Complex){4,-1})).real-(3.0/17))<0.0001 && fabs((divide_complex((Complex){2,5},(Complex){4,-1})).imag-(22.0/17))<0.0001);
-    assert(fabs((divide_complex((Complex){6,4},(Complex){2,0})).real-3.0)<0.0001 && fabs((divide_complex((Complex){6,4},(Complex){2,0})).imag-2.0)<0.0001);
-    assert(fabs((divide_complex((Complex){4,6},(Complex){0,2})).real-3.0)<0.0001 && fabs((divide_complex((Complex){4,6},(Complex){0,2})).imag-(-2.0))<0.0001);
-    assert(isinf(divide_complex((Complex){2,5},(Complex){0,0}).real) && isinf(divide_complex((Complex){2,5},(Complex){0,0}).imag));
-
-    // complex abs test
-    assert(fabs((abs_complex((Complex){2,5})-(5.39)))<0.01);
-
-    // complex arg text
-    assert(fabs((arg_complex((Complex){2,5})-(1.19)))<0.01);
-
-    // complex log test
-    assert(fabs((log_complex((Complex){2,5}).imag-(1.19)))<0.01 && fabs(log_complex((Complex){2,5}).real-(1.68))<0.01);
-    assert(isinf(log_complex((Complex){0,0}).real) && log_complex((Complex){0,0}).real < 0 && log_complex((Complex){0,0}).imag == 0.0f);
-
-    // complex pow test
-    assert(fabs((pow_complex((Complex){2,5},(Complex){2,5}).real-(-0.0147)))<0.001 && fabs((pow_complex((Complex){2,5},(Complex){2,5}).imag-(-0.074)))<0.001);
-    assert(pow_complex((Complex){0,0},(Complex){2,0}).real == 0.0f && pow_complex((Complex){0,0},(Complex){2,0}).imag == 0.0f);
-    assert(isnan(pow_complex((Complex){0,0},(Complex){0,0}).real) && isnan(pow_complex((Complex){0,0},(Complex){0,0}).imag));
-
-    // complex conjugate test
-    assert(conj_complex((Complex){2,5}).real==2 && conj_complex((Complex){2,5}).imag==-5);
-
-    // complex abs square
-    assert(fabs((abs_sq_complex((Complex){2,5})-(29)))<0.01);
-}
 
 int main(void)
 {
-    test_complex();
     const int screenWidth = 800;
     const int screenHeight = 600;
 
