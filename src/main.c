@@ -31,10 +31,11 @@ Complex multiply_complex(Complex a, Complex b) {
 }   
 
 Complex divide_complex(Complex a, Complex b) {
-    if(b.real==0 || b.imag==0) return (Complex){INFINITY,INFINITY};
+    float denom = b.real * b.real + b.imag * b.imag;
+    if (denom == 0.0f) return (Complex){INFINITY, INFINITY};
     return (Complex){
-        (a.real * b.real + a.imag * b.imag) / (b.real * b.real + b.imag * b.imag), // real part
-        (a.imag * b.real - a.real * b.imag) / (b.real * b.real + b.imag * b.imag) // imaginary part
+        (a.real * b.real + a.imag * b.imag) / denom, // real part
+        (a.imag * b.real - a.real * b.imag) / denom  // imaginary part
     };
 }
 
@@ -86,6 +87,9 @@ void test_complex(){
 
     // division test
     assert(fabs((divide_complex((Complex){2,5},(Complex){4,-1})).real-(3.0/17))<0.0001 && fabs((divide_complex((Complex){2,5},(Complex){4,-1})).imag-(22.0/17))<0.0001);
+    assert(fabs((divide_complex((Complex){6,4},(Complex){2,0})).real-3.0)<0.0001 && fabs((divide_complex((Complex){6,4},(Complex){2,0})).imag-2.0)<0.0001);
+    assert(fabs((divide_complex((Complex){4,6},(Complex){0,2})).real-3.0)<0.0001 && fabs((divide_complex((Complex){4,6},(Complex){0,2})).imag-(-2.0))<0.0001);
+    assert(isinf(divide_complex((Complex){2,5},(Complex){0,0}).real) && isinf(divide_complex((Complex){2,5},(Complex){0,0}).imag));
 
     // complex abs test
     assert(fabs((abs_complex((Complex){2,5})-(5.39)))<0.01);
@@ -118,7 +122,8 @@ int main(void)
     // Main Simulation Loop
     while (!WindowShouldClose())
     {
-
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
         EndDrawing();
     }
 
