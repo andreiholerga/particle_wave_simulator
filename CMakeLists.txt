@@ -15,6 +15,12 @@ FetchContent_Declare(
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(raylib)
 
+add_library(math_lib STATIC src/math/complex.c)
+target_include_directories(math_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+if(NOT WIN32)
+    target_link_libraries(math_lib PUBLIC m)
+endif()
+
 add_executable(sim src/main.c)
 
-target_link_libraries(sim PRIVATE raylib)
+target_link_libraries(sim PRIVATE math_lib raylib)
