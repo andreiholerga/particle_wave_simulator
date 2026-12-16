@@ -25,6 +25,7 @@ FetchContent_MakeAvailable(raylib unity)
 add_library(math_lib STATIC
     src/math/complex.c
     src/math/complex_grid.c
+    src/math/sampler.c
     src/math/vec3.c
     src/math/wave_math.c
 )
@@ -63,3 +64,7 @@ add_test(NAME complex_grid_tests COMMAND test_complex_grid)
 add_executable(test_wave_math tests/test_wave_math.c)
 target_link_libraries(test_wave_math PRIVATE math_lib unity)
 add_test(NAME wave_math_tests COMMAND test_wave_math)
+
+add_executable(test_sampler tests/test_sampler.c)
+target_link_libraries(test_sampler PRIVATE math_lib unity)
+add_test(NAME sampler_tests COMMAND test_sampler)
