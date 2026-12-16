@@ -22,7 +22,10 @@ FetchContent_Declare(
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(raylib unity)
 
-add_library(math_lib STATIC src/math/complex.c)
+add_library(math_lib STATIC
+    src/math/complex.c
+    src/math/vec3.c
+)
 target_include_directories(math_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 if(NOT WIN32)
     target_link_libraries(math_lib PUBLIC m)
@@ -46,3 +49,7 @@ enable_testing()
 add_executable(test_complex tests/test_complex.c)
 target_link_libraries(test_complex PRIVATE math_lib unity)
 add_test(NAME complex_tests COMMAND test_complex)
+
+add_executable(test_vec3 tests/test_vec3.c)
+target_link_libraries(test_vec3 PRIVATE math_lib unity)
+add_test(NAME vec3_tests COMMAND test_vec3)
