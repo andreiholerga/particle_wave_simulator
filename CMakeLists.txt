@@ -26,6 +26,7 @@ add_library(math_lib STATIC
     src/math/complex.c
     src/math/complex_grid.c
     src/math/vec3.c
+    src/math/wave_math.c
 )
 target_include_directories(math_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 if(NOT WIN32)
@@ -58,3 +59,7 @@ add_test(NAME vec3_tests COMMAND test_vec3)
 add_executable(test_complex_grid tests/test_complex_grid.c)
 target_link_libraries(test_complex_grid PRIVATE math_lib unity)
 add_test(NAME complex_grid_tests COMMAND test_complex_grid)
+
+add_executable(test_wave_math tests/test_wave_math.c)
+target_link_libraries(test_wave_math PRIVATE math_lib unity)
+add_test(NAME wave_math_tests COMMAND test_wave_math)
