@@ -1,21 +1,41 @@
+/**
+ * @file main.c
+ * @brief Application entry point wiring Layer 2 QuantumSim to Layer 3 Raylib UI.
+ */
+
 #include "raylib.h"
+#include "services/quantum_sim.h"
+#include "ui/camera_controller.h"
+#include "ui/renderer_3d.h"
 
-int main(void)
-{
-    const int screenWidth = 800;
-    const int screenHeight = 600;
+int main(void) {
+    const int screenWidth = 1280;
+    const int screenHeight = 760;
 
-    InitWindow(screenWidth, screenHeight, "Double-Slit Experiment");
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+    InitWindow(screenWidth, screenHeight, "Double-Slit Wave-Particle Simulator");
     SetTargetFPS(60);
 
-    // Main Simulation Loop
-    while (!WindowShouldClose())
-    {
+    QuantumSim sim = quantum_sim_create(20261221ULL);
+    LabCameraController cam = camera_controller_create();
+
+    while (!WindowShouldClose()) {
+        float dt = GetFrameTime();
+        if (dt <= 0.0f || dt > 0.05f) {
+            dt = 1.0f / 60.0f;
+        }
+
+        camera_controller_update_input(&cam, dt);
+        quantum_sim_step(&sim, dt);
+
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground((Color){14, 18, 26, 255});
+        renderer_3d_draw_scene(&sim, &cam);
+        DrawFPS(16, 16);
         EndDrawing();
     }
 
+    quantum_sim_destroy(&sim);
     CloseWindow();
     return 0;
 }

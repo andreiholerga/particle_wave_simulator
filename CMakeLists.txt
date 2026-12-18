@@ -63,8 +63,15 @@ if(ENABLE_COVERAGE)
     endif()
 endif()
 
+add_library(ui_lib STATIC
+    src/ui/camera_controller.c
+    src/ui/renderer_3d.c
+)
+target_include_directories(ui_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ui_lib PUBLIC services_lib raylib)
+
 add_executable(sim src/main.c)
-target_link_libraries(sim PRIVATE services_lib raylib)
+target_link_libraries(sim PRIVATE ui_lib)
 
 enable_testing()
 
@@ -103,3 +110,7 @@ add_test(NAME detector_screen_tests COMMAND test_detector_screen)
 add_executable(test_quantum_sim tests/test_quantum_sim.c)
 target_link_libraries(test_quantum_sim PRIVATE services_lib unity)
 add_test(NAME quantum_sim_tests COMMAND test_quantum_sim)
+
+add_executable(test_camera_controller tests/test_camera_controller.c)
+target_link_libraries(test_camera_controller PRIVATE ui_lib unity)
+add_test(NAME camera_controller_tests COMMAND test_camera_controller)

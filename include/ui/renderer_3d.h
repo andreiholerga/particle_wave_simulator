@@ -1,0 +1,41 @@
+/**
+ * @file renderer_3d.h
+ * @brief 3D optical bench and apparatus renderer using Raylib (Layer 3 UI).
+ */
+
+#ifndef DOUBLE_SLIT_UI_RENDERER_3D_H
+#define DOUBLE_SLIT_UI_RENDERER_3D_H
+
+#include "services/quantum_sim.h"
+#include "ui/camera_controller.h"
+
+/** @brief World-space X coordinate of the electron gun emission nozzle. */
+#define RENDERER_GUN_X -4.0f
+/** @brief World-space X coordinate of the slit barrier plane. */
+#define RENDERER_BARRIER_X 0.0f
+/** @brief World-space Y height of the optical beam centerline above the bench top. */
+#define RENDERER_BEAM_Y 1.35f
+/** @brief World-space half-width of the optical bench along Z. */
+#define RENDERER_BENCH_HALF_Z 2.6f
+
+/**
+ * @brief Computes world-space X position of the detector screen from simulation screen_distance_m.
+ * @param sim Pointer to QuantumSim (returns safe default if NULL or invalid).
+ * @return World X position of the detector screen along the optical rail.
+ */
+float renderer_3d_screen_x(const QuantumSim *sim);
+
+/**
+ * @brief Draws the optical breadboard bench, twin rails, and coordinate grid lines.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_bench(const QuantumSim *sim);
+
+/**
+ * @brief Renders the complete 3D laboratory scene within BeginMode3D/EndMode3D.
+ * @param sim Pointer to a valid QuantumSim.
+ * @param cam Pointer to an initialized LabCameraController.
+ */
+void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *cam);
+
+#endif /* DOUBLE_SLIT_UI_RENDERER_3D_H */
