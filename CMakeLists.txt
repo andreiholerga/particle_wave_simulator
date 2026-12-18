@@ -25,6 +25,7 @@ FetchContent_MakeAvailable(raylib unity)
 add_library(math_lib STATIC
     src/math/complex.c
     src/math/complex_grid.c
+    src/math/pde_solver.c
     src/math/sampler.c
     src/math/vec3.c
     src/math/wave_math.c
@@ -68,3 +69,7 @@ add_test(NAME wave_math_tests COMMAND test_wave_math)
 add_executable(test_sampler tests/test_sampler.c)
 target_link_libraries(test_sampler PRIVATE math_lib unity)
 add_test(NAME sampler_tests COMMAND test_sampler)
+
+add_executable(test_pde_solver tests/test_pde_solver.c)
+target_link_libraries(test_pde_solver PRIVATE math_lib unity)
+add_test(NAME pde_solver_tests COMMAND test_pde_solver)
