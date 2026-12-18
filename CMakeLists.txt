@@ -45,8 +45,24 @@ if(ENABLE_COVERAGE)
     endif()
 endif()
 
+add_library(services_lib STATIC
+    src/services/validation.c
+)
+target_include_directories(services_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(services_lib PUBLIC math_lib)
+
+if(ENABLE_COVERAGE)
+    if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+        target_compile_options(services_lib PRIVATE -fprofile-instr-generate -fcoverage-mapping -O0 -g)
+        target_link_options(services_lib PUBLIC -fprofile-instr-generate -fcoverage-mapping)
+    elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(services_lib PRIVATE --coverage -O0 -g)
+        target_link_options(services_lib PUBLIC --coverage)
+    endif()
+endif()
+
 add_executable(sim src/main.c)
-target_link_libraries(sim PRIVATE math_lib raylib)
+target_link_libraries(sim PRIVATE services_lib raylib)
 
 enable_testing()
 
@@ -73,3 +89,7 @@ add_test(NAME sampler_tests COMMAND test_sampler)
 add_executable(test_pde_solver tests/test_pde_solver.c)
 target_link_libraries(test_pde_solver PRIVATE math_lib unity)
 add_test(NAME pde_solver_tests COMMAND test_pde_solver)
+
+add_executable(test_validation tests/test_validation.c)
+target_link_libraries(test_validation PRIVATE services_lib unity)
+add_test(NAME validation_tests COMMAND test_validation)
