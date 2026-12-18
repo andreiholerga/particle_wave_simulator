@@ -114,3 +114,7 @@ add_test(NAME quantum_sim_tests COMMAND test_quantum_sim)
 add_executable(test_camera_controller tests/test_camera_controller.c)
 target_link_libraries(test_camera_controller PRIVATE ui_lib unity)
 add_test(NAME camera_controller_tests COMMAND test_camera_controller)
+
+add_executable(test_renderer_3d tests/test_renderer_3d.c)
+target_link_libraries(test_renderer_3d PRIVATE ui_lib unity)
+add_test(NAME renderer_3d_tests COMMAND test_renderer_3d)

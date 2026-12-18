@@ -17,6 +17,15 @@
 #define RENDERER_BEAM_Y 1.35f
 /** @brief World-space half-width of the optical bench along Z. */
 #define RENDERER_BENCH_HALF_Z 2.6f
+/** @brief World-space half-width of the detector screen along Z. */
+#define RENDERER_SCREEN_HALF_Z 2.1f
+
+/**
+ * @brief Converts a wavelength in nanometers to a representative visible/glow Color.
+ * @param wavelength_nm Wavelength in nm (clamped safely; non-finite yields cyan).
+ * @return Raylib Color representing the optical/de Broglie wavelength.
+ */
+Color renderer_3d_wavelength_color(float wavelength_nm);
 
 /**
  * @brief Computes world-space X position of the detector screen from simulation screen_distance_m.
@@ -30,6 +39,24 @@ float renderer_3d_screen_x(const QuantumSim *sim);
  * @param sim Pointer to a valid QuantumSim.
  */
 void renderer_3d_draw_bench(const QuantumSim *sim);
+
+/**
+ * @brief Draws the 3D electron/photon gun assembly and wavelength-tinted emitter nozzle.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_electron_gun(const QuantumSim *sim);
+
+/**
+ * @brief Draws the adjustable single/double-slit barrier and optional which-way observer coils.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_slit_barrier(const QuantumSim *sim);
+
+/**
+ * @brief Draws the movable phosphor detector screen mounted on the optical rail.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_detector_screen(const QuantumSim *sim);
 
 /**
  * @brief Renders the complete 3D laboratory scene within BeginMode3D/EndMode3D.

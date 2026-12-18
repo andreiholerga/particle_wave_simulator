@@ -1,0 +1,63 @@
+/**
+ * @file test_renderer_3d.c
+ * @brief Unity unit test suite for Layer 3 renderer_3d pure geometry and spectrum helpers.
+ */
+
+#include "unity.h"
+#include "ui/renderer_3d.h"
+#include <math.h>
+
+void setUp(void) {}
+void tearDown(void) {}
+
+static void test_renderer_screen_x_mapping(void) {
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 3.15f, renderer_3d_screen_x(NULL));
+
+    QuantumSim sim = quantum_sim_create(123ULL);
+    TEST_ASSERT_TRUE(quantum_sim_is_valid(&sim));
+
+    float sx_default = renderer_3d_screen_x(&sim);
+    SimParams far_p = sim.params;
+    far_p.screen_distance_m = 4.0f;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &far_p).valid);
+    float sx_far = renderer_3d_screen_x(&sim);
+    TEST_ASSERT_TRUE(sx_far > sx_default);
+
+    quantum_sim_destroy(&sim);
+}
+
+static void test_wavelength_color_spectrum(void) {
+    Color uv = renderer_3d_wavelength_color(250.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, uv.b);
+    TEST_ASSERT_EQUAL_UINT8(255, uv.r);
+
+    Color blue = renderer_3d_wavelength_color(465.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, blue.b);
+    TEST_ASSERT_TRUE(blue.g > 0);
+
+    Color cyan = renderer_3d_wavelength_color(500.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, cyan.g);
+
+    Color green_yellow = renderer_3d_wavelength_color(545.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, green_yellow.g);
+    TEST_ASSERT_TRUE(green_yellow.r > 0);
+
+    Color orange = renderer_3d_wavelength_color(610.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, orange.r);
+    TEST_ASSERT_TRUE(orange.g > 0);
+
+    Color red = renderer_3d_wavelength_color(900.0f);
+    TEST_ASSERT_EQUAL_UINT8(255, red.r);
+    TEST_ASSERT_EQUAL_UINT8(0, red.g);
+    TEST_ASSERT_EQUAL_UINT8(0, red.b);
+
+    Color fallback = renderer_3d_wavelength_color(NAN);
+    TEST_ASSERT_EQUAL_UINT8(255, fallback.a);
+}
+
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_renderer_screen_x_mapping);
+    RUN_TEST(test_wavelength_color_spectrum);
+    return UNITY_END();
+}
