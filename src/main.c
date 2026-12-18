@@ -31,6 +31,7 @@ int main(void) {
         BeginDrawing();
         ClearBackground((Color){14, 18, 26, 255});
         renderer_3d_draw_scene(&sim, &cam);
+        renderer_3d_draw_overlay(&sim, &cam, GetScreenWidth(), GetScreenHeight());
         DrawFPS(16, 16);
         EndDrawing();
     }

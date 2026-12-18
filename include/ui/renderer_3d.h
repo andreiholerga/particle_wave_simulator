@@ -28,6 +28,15 @@
 Color renderer_3d_wavelength_color(float wavelength_nm);
 
 /**
+ * @brief Maps normalized wave intensity in [0, 1] to a vivid heat-tinted Color.
+ * @param norm_intensity Normalized intensity in [0.0f, 1.0f] (clamped; non-finite yields 0).
+ * @param base_tint Wavelength color tint.
+ * @param alpha Output alpha channel [0, 255].
+ * @return Interpolated Raylib Color from deep blue -> base_tint -> bright highlight.
+ */
+Color renderer_3d_intensity_color(float norm_intensity, Color base_tint, unsigned char alpha);
+
+/**
  * @brief Computes world-space X position of the detector screen from simulation screen_distance_m.
  * @param sim Pointer to QuantumSim (returns safe default if NULL or invalid).
  * @return World X position of the detector screen along the optical rail.
@@ -59,10 +68,29 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim);
 void renderer_3d_draw_detector_screen(const QuantumSim *sim);
 
 /**
+ * @brief Renders the live |psi(x, y, t)|^2 field as a 3D heightfield mesh or 2D top-down heatmap.
+ * @param sim Pointer to a valid QuantumSim.
+ * @param flat_heatmap When true, renders a flat 2D top-down heatmap instead of 3D elevation.
+ */
+void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap);
+
+/**
  * @brief Renders the complete 3D laboratory scene within BeginMode3D/EndMode3D.
  * @param sim Pointer to a valid QuantumSim.
  * @param cam Pointer to an initialized LabCameraController.
  */
 void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *cam);
+
+/**
+ * @brief Renders 2D HUD overlays (view mode indicator and live charts) in screen space.
+ * @param sim Pointer to a valid QuantumSim.
+ * @param cam Pointer to an initialized LabCameraController.
+ * @param screen_w Current window width in pixels.
+ * @param screen_h Current window height in pixels.
+ */
+void renderer_3d_draw_overlay(const QuantumSim *sim,
+                              const LabCameraController *cam,
+                              int screen_w,
+                              int screen_h);
 
 #endif /* DOUBLE_SLIT_UI_RENDERER_3D_H */

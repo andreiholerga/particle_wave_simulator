@@ -4,6 +4,7 @@
  */
 
 #include "ui/renderer_3d.h"
+#include "rlgl.h"
 #include "services/validation.h"
 #include <math.h>
 #include <stddef.h>
@@ -54,6 +55,28 @@ Color renderer_3d_wavelength_color(float wavelength_nm) {
     }
 
     return (Color){to_u8(r), to_u8(g), to_u8(b), 255};
+}
+
+Color renderer_3d_intensity_color(float norm_intensity, Color base_tint, unsigned char alpha) {
+    if (!validation_is_finite(norm_intensity) || norm_intensity <= 0.0f) {
+        return (Color){14, 24, 48, alpha};
+    }
+    float clamped = (norm_intensity > 1.0f) ? 1.0f : norm_intensity;
+    float boosted = sqrtf(clamped);
+
+    if (boosted < 0.55f) {
+        float t = boosted / 0.55f;
+        unsigned char r = (unsigned char)(14.0f + t * ((float)base_tint.r - 14.0f));
+        unsigned char g = (unsigned char)(24.0f + t * ((float)base_tint.g - 24.0f));
+        unsigned char b = (unsigned char)(48.0f + t * ((float)base_tint.b - 48.0f));
+        return (Color){r, g, b, alpha};
+    }
+
+    float t = (boosted - 0.55f) / 0.45f;
+    unsigned char r = (unsigned char)((float)base_tint.r + t * (255.0f - (float)base_tint.r));
+    unsigned char g = (unsigned char)((float)base_tint.g + t * (255.0f - (float)base_tint.g));
+    unsigned char b = (unsigned char)((float)base_tint.b + t * (255.0f - (float)base_tint.b));
+    return (Color){r, g, b, alpha};
 }
 
 float renderer_3d_screen_x(const QuantumSim *sim) {
@@ -263,6 +286,85 @@ void renderer_3d_draw_detector_screen(const QuantumSim *sim) {
     }
 }
 
+static float grid_x_to_world(size_t gx, size_t width, size_t barrier_col, float screen_x) {
+    if (gx <= barrier_col) {
+        float t = (float)gx / (float)barrier_col;
+        return RENDERER_GUN_X + t * (RENDERER_BARRIER_X - RENDERER_GUN_X);
+    }
+    float t = (float)(gx - barrier_col) / (float)(width - 1 - barrier_col);
+    return RENDERER_BARRIER_X + t * (screen_x - RENDERER_BARRIER_X);
+}
+
+static float grid_y_to_world_z(size_t gy, size_t height) {
+    float t = (float)gy / (float)(height - 1);
+    return -RENDERER_SCREEN_HALF_Z + t * (2.0f * RENDERER_SCREEN_HALF_Z);
+}
+
+void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap) {
+    if (!quantum_sim_is_valid(sim) || sim->params.display_mode == SIM_MODE_PARTICLE) {
+        return;
+    }
+
+    size_t w = sim->pde.width;
+    size_t h = sim->pde.height;
+    if (w < 3 || h < 3) {
+        return;
+    }
+
+    float max_sq = complex_grid_max_abs_sq(&sim->pde.psi);
+    float inv_max = (max_sq > 1e-8f) ? (1.0f / max_sq) : 0.0f;
+    float screen_x = renderer_3d_screen_x(sim);
+    size_t barrier_col = (w * 45) / 100;
+    float base_y = 0.14f;
+    float amp_scale = flat_heatmap ? 0.0f : 1.15f;
+    Color tint = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+    unsigned char alpha = flat_heatmap ? 235 : 210;
+
+    rlDisableBackfaceCulling();
+    rlBegin(RL_TRIANGLES);
+    for (size_t gy = 0; gy + 1 < h; ++gy) {
+        float z0 = grid_y_to_world_z(gy, h);
+        float z1 = grid_y_to_world_z(gy + 1, h);
+        for (size_t gx = 0; gx + 1 < w; ++gx) {
+            float x0 = grid_x_to_world(gx, w, barrier_col, screen_x);
+            float x1 = grid_x_to_world(gx + 1, w, barrier_col, screen_x);
+
+            float v00 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy)) * inv_max;
+            float v10 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx + 1, gy)) * inv_max;
+            float v01 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy + 1)) * inv_max;
+            float v11 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx + 1, gy + 1)) * inv_max;
+
+            float y00 = base_y + amp_scale * sqrtf(v00);
+            float y10 = base_y + amp_scale * sqrtf(v10);
+            float y01 = base_y + amp_scale * sqrtf(v01);
+            float y11 = base_y + amp_scale * sqrtf(v11);
+
+            Color c00 = renderer_3d_intensity_color(v00, tint, alpha);
+            Color c10 = renderer_3d_intensity_color(v10, tint, alpha);
+            Color c01 = renderer_3d_intensity_color(v01, tint, alpha);
+            Color c11 = renderer_3d_intensity_color(v11, tint, alpha);
+
+            /* Triangle 1: (0,0) -> (1,0) -> (1,1) */
+            rlColor4ub(c00.r, c00.g, c00.b, c00.a);
+            rlVertex3f(x0, y00, z0);
+            rlColor4ub(c10.r, c10.g, c10.b, c10.a);
+            rlVertex3f(x1, y10, z0);
+            rlColor4ub(c11.r, c11.g, c11.b, c11.a);
+            rlVertex3f(x1, y11, z1);
+
+            /* Triangle 2: (0,0) -> (1,1) -> (0,1) */
+            rlColor4ub(c00.r, c00.g, c00.b, c00.a);
+            rlVertex3f(x0, y00, z0);
+            rlColor4ub(c11.r, c11.g, c11.b, c11.a);
+            rlVertex3f(x1, y11, z1);
+            rlColor4ub(c01.r, c01.g, c01.b, c01.a);
+            rlVertex3f(x0, y01, z1);
+        }
+    }
+    rlEnd();
+    rlEnableBackfaceCulling();
+}
+
 void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *cam) {
     if (!quantum_sim_is_valid(sim) || cam == NULL) {
         return;
@@ -270,8 +372,26 @@ void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *ca
 
     BeginMode3D(cam->camera);
     renderer_3d_draw_bench(sim);
+    renderer_3d_draw_wave_field(sim, cam->top_down_mode);
     renderer_3d_draw_electron_gun(sim);
     renderer_3d_draw_slit_barrier(sim);
     renderer_3d_draw_detector_screen(sim);
     EndMode3D();
+}
+
+void renderer_3d_draw_overlay(const QuantumSim *sim,
+                              const LabCameraController *cam,
+                              int screen_w,
+                              int screen_h) {
+    (void)screen_h;
+    if (!quantum_sim_is_valid(sim) || cam == NULL || screen_w <= 0) {
+        return;
+    }
+
+    const char *view_label = cam->top_down_mode
+        ? "VIEW: 2D HEATMAP [V]"
+        : "VIEW: 3D WAVE HEIGHTFIELD [V]";
+    DrawRectangle(16, 44, 248, 28, (Color){18, 24, 34, 200});
+    DrawRectangleLines(16, 44, 248, 28, (Color){72, 130, 180, 220});
+    DrawText(view_label, 24, 51, 14, (Color){210, 232, 255, 255});
 }

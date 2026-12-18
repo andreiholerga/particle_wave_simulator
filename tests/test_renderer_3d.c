@@ -55,9 +55,29 @@ static void test_wavelength_color_spectrum(void) {
     TEST_ASSERT_EQUAL_UINT8(255, fallback.a);
 }
 
+static void test_intensity_color_map(void) {
+    Color tint = {0, 255, 128, 255};
+    Color low = renderer_3d_intensity_color(0.0f, tint, 200);
+    TEST_ASSERT_EQUAL_UINT8(14, low.r);
+    TEST_ASSERT_EQUAL_UINT8(200, low.a);
+
+    Color nan_col = renderer_3d_intensity_color(NAN, tint, 180);
+    TEST_ASSERT_EQUAL_UINT8(14, nan_col.r);
+    TEST_ASSERT_EQUAL_UINT8(180, nan_col.a);
+
+    Color mid = renderer_3d_intensity_color(0.25f, tint, 210);
+    TEST_ASSERT_TRUE(mid.g > low.g);
+
+    Color peak = renderer_3d_intensity_color(2.0f, tint, 255);
+    TEST_ASSERT_EQUAL_UINT8(255, peak.r);
+    TEST_ASSERT_EQUAL_UINT8(255, peak.g);
+    TEST_ASSERT_EQUAL_UINT8(255, peak.b);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_renderer_screen_x_mapping);
     RUN_TEST(test_wavelength_color_spectrum);
+    RUN_TEST(test_intensity_color_map);
     return UNITY_END();
 }
