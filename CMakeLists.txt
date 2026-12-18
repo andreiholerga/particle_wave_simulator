@@ -18,9 +18,13 @@ FetchContent_Declare(
     unity
     URL https://github.com/ThrowTheSwitch/Unity/archive/refs/tags/v2.6.0.tar.gz
 )
+FetchContent_Declare(
+    raygui
+    URL https://github.com/raysan5/raygui/archive/refs/tags/4.0.tar.gz
+)
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(raylib unity)
+FetchContent_MakeAvailable(raylib unity raygui)
 
 add_library(math_lib STATIC
     src/math/complex.c
@@ -65,9 +69,13 @@ endif()
 
 add_library(ui_lib STATIC
     src/ui/camera_controller.c
+    src/ui/gui_controls.c
     src/ui/renderer_3d.c
 )
-target_include_directories(ui_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(ui_lib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${raygui_SOURCE_DIR}/src
+)
 target_link_libraries(ui_lib PUBLIC services_lib raylib)
 
 add_executable(sim src/main.c)
@@ -118,3 +126,7 @@ add_test(NAME camera_controller_tests COMMAND test_camera_controller)
 add_executable(test_renderer_3d tests/test_renderer_3d.c)
 target_link_libraries(test_renderer_3d PRIVATE ui_lib unity)
 add_test(NAME renderer_3d_tests COMMAND test_renderer_3d)
+
+add_executable(test_gui_controls tests/test_gui_controls.c)
+target_link_libraries(test_gui_controls PRIVATE ui_lib unity)
+add_test(NAME gui_controls_tests COMMAND test_gui_controls)

@@ -6,6 +6,7 @@
 #include "raylib.h"
 #include "services/quantum_sim.h"
 #include "ui/camera_controller.h"
+#include "ui/gui_controls.h"
 #include "ui/renderer_3d.h"
 
 int main(void) {
@@ -18,6 +19,7 @@ int main(void) {
 
     QuantumSim sim = quantum_sim_create(20261221ULL);
     LabCameraController cam = camera_controller_create();
+    GuiControlsState gui = gui_controls_create(&sim);
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
@@ -32,6 +34,7 @@ int main(void) {
         ClearBackground((Color){14, 18, 26, 255});
         renderer_3d_draw_scene(&sim, &cam);
         renderer_3d_draw_overlay(&sim, &cam, GetScreenWidth(), GetScreenHeight());
+        gui_controls_draw(&gui, &sim, &cam, GetScreenWidth(), GetScreenHeight());
         DrawFPS(16, 16);
         EndDrawing();
     }
