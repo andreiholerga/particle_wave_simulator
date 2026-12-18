@@ -44,6 +44,21 @@ Color renderer_3d_intensity_color(float norm_intensity, Color base_tint, unsigne
 float renderer_3d_screen_x(const QuantumSim *sim);
 
 /**
+ * @brief Maps a physical detector screen y-coordinate in meters to 3D world Z.
+ * @param sim Pointer to QuantumSim.
+ * @param screen_y_m Physical transverse coordinate in meters.
+ * @return Clamped world Z position in [-RENDERER_SCREEN_HALF_Z, RENDERER_SCREEN_HALF_Z].
+ */
+float renderer_3d_map_screen_y(const QuantumSim *sim, float screen_y_m);
+
+/**
+ * @brief Returns the 3D world half-separation between double-slit apertures along Z.
+ * @param sim Pointer to QuantumSim.
+ * @return Half-separation in world units (0.0f for single-slit or invalid sim).
+ */
+float renderer_3d_slit_half_sep_world(const QuantumSim *sim);
+
+/**
  * @brief Draws the optical breadboard bench, twin rails, and coordinate grid lines.
  * @param sim Pointer to a valid QuantumSim.
  */
@@ -73,6 +88,18 @@ void renderer_3d_draw_detector_screen(const QuantumSim *sim);
  * @param flat_heatmap When true, renders a flat 2D top-down heatmap instead of 3D elevation.
  */
 void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap);
+
+/**
+ * @brief Renders active flying particles traveling from gun through slits to screen.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_particles(const QuantumSim *sim);
+
+/**
+ * @brief Renders glowing phosphor impact markers on the front face of the detector screen.
+ * @param sim Pointer to a valid QuantumSim.
+ */
+void renderer_3d_draw_hit_markers(const QuantumSim *sim);
 
 /**
  * @brief Renders the complete 3D laboratory scene within BeginMode3D/EndMode3D.

@@ -8,6 +8,7 @@
 #include "services/validation.h"
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
 
 static unsigned char to_u8(float c) {
     if (c <= 0.0f) {
@@ -84,6 +85,39 @@ float renderer_3d_screen_x(const QuantumSim *sim) {
         return 3.15f;
     }
     return 1.5f + sim->params.screen_distance_m * 1.1f;
+}
+
+float renderer_3d_map_screen_y(const QuantumSim *sim, float screen_y_m) {
+    if (!quantum_sim_is_valid(sim) || !validation_is_finite(screen_y_m)) {
+        return 0.0f;
+    }
+    float half_w = sim->config.screen_half_width_m;
+    float norm = screen_y_m / half_w;
+    if (norm < -1.0f) {
+        norm = -1.0f;
+    } else if (norm > 1.0f) {
+        norm = 1.0f;
+    }
+    return norm * RENDERER_SCREEN_HALF_Z;
+}
+
+static float compute_slit_width_world(const QuantumSim *sim) {
+    float t_w = (sim->params.slit_width_um - SIM_MIN_SLIT_WIDTH_UM) /
+                (SIM_MAX_SLIT_WIDTH_UM - SIM_MIN_SLIT_WIDTH_UM);
+    return 0.12f + t_w * 0.36f;
+}
+
+float renderer_3d_slit_half_sep_world(const QuantumSim *sim) {
+    if (!quantum_sim_is_valid(sim) || sim->params.slit_mode == WAVE_MODE_SINGLE_SLIT) {
+        return 0.0f;
+    }
+    float slit_w = compute_slit_width_world(sim);
+    float t_sep = (sim->params.slit_separation_um - SIM_MIN_SLIT_SEPARATION_UM) /
+                  (SIM_MAX_SLIT_SEPARATION_UM - SIM_MIN_SLIT_SEPARATION_UM);
+    float min_sep = slit_w + 0.16f;
+    float max_sep = 2.1f;
+    float slit_sep = min_sep + t_sep * (max_sep - min_sep);
+    return 0.5f * slit_sep;
 }
 
 void renderer_3d_draw_bench(const QuantumSim *sim) {
@@ -214,9 +248,7 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
     /* Rail saddle mount */
     DrawCube((Vector3){RENDERER_BARRIER_X, 0.16f, 0.0f}, 0.48f, 0.18f, 2.0f * max_z, (Color){44, 50, 62, 255});
 
-    float t_w = (sim->params.slit_width_um - SIM_MIN_SLIT_WIDTH_UM) /
-                (SIM_MAX_SLIT_WIDTH_UM - SIM_MIN_SLIT_WIDTH_UM);
-    float slit_w = 0.12f + t_w * 0.36f;
+    float slit_w = compute_slit_width_world(sim);
 
     if (sim->params.slit_mode == WAVE_MODE_SINGLE_SLIT) {
         float half_w = 0.5f * slit_w;
@@ -225,14 +257,9 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
         return;
     }
 
-    float t_sep = (sim->params.slit_separation_um - SIM_MIN_SLIT_SEPARATION_UM) /
-                  (SIM_MAX_SLIT_SEPARATION_UM - SIM_MIN_SLIT_SEPARATION_UM);
-    float min_sep = slit_w + 0.16f;
-    float max_sep = 2.1f;
-    float slit_sep = min_sep + t_sep * (max_sep - min_sep);
-
-    float c1 = -0.5f * slit_sep;
-    float c2 = 0.5f * slit_sep;
+    float half_sep = renderer_3d_slit_half_sep_world(sim);
+    float c1 = -half_sep;
+    float c2 = half_sep;
     float half_w = 0.5f * slit_w;
 
     draw_barrier_panel(-max_z, c1 - half_w, wall_h, wall_col);
@@ -365,6 +392,83 @@ void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap) {
     rlEnableBackfaceCulling();
 }
 
+void renderer_3d_draw_particles(const QuantumSim *sim) {
+    if (!quantum_sim_is_valid(sim) || sim->params.display_mode == SIM_MODE_WAVE) {
+        return;
+    }
+
+    float sx = renderer_3d_screen_x(sim);
+    float half_sep = renderer_3d_slit_half_sep_world(sim);
+    Color core_col = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+    Color halo_col = (Color){core_col.r, core_col.g, core_col.b, 95};
+
+    for (size_t i = 0; i < QUANTUM_SIM_MAX_ACTIVE_PARTICLES; ++i) {
+        const SimParticle *p = &sim->particles[i];
+        if (!p->active) {
+            continue;
+        }
+
+        float slit_z = 0.0f;
+        if (p->slit_y_m > 0.0f) {
+            slit_z = half_sep;
+        } else if (p->slit_y_m < 0.0f) {
+            slit_z = -half_sep;
+        }
+
+        float target_z = renderer_3d_map_screen_y(sim, p->target_y);
+        float target_y = RENDERER_BEAM_Y + (p->target_z / 0.004f) * 0.72f;
+        float mid_y = 0.5f * (RENDERER_BEAM_Y + target_y);
+
+        Vector3 world_pos;
+        if (p->progress <= 0.5f) {
+            float u = p->progress * 2.0f;
+            world_pos = (Vector3){
+                RENDERER_GUN_X + u * (RENDERER_BARRIER_X - RENDERER_GUN_X),
+                RENDERER_BEAM_Y + u * (mid_y - RENDERER_BEAM_Y),
+                u * slit_z
+            };
+        } else {
+            float u = (p->progress - 0.5f) * 2.0f;
+            world_pos = (Vector3){
+                RENDERER_BARRIER_X + u * ((sx - 0.06f) - RENDERER_BARRIER_X),
+                mid_y + u * (target_y - mid_y),
+                slit_z + u * (target_z - slit_z)
+            };
+        }
+
+        DrawSphere(world_pos, 0.042f, (Color){245, 252, 255, 255});
+        DrawSphere(world_pos, 0.075f, halo_col);
+    }
+}
+
+void renderer_3d_draw_hit_markers(const QuantumSim *sim) {
+    if (!quantum_sim_is_valid(sim)) {
+        return;
+    }
+
+    DetectorHit hits[QUANTUM_SIM_DEFAULT_MAX_HITS];
+    size_t count = detector_screen_recent_hits(&sim->screen, hits, QUANTUM_SIM_DEFAULT_MAX_HITS);
+    if (count == 0) {
+        return;
+    }
+
+    float sx = renderer_3d_screen_x(sim) - 0.06f;
+    Color base_col = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+
+    for (size_t i = 0; i < count; ++i) {
+        float hit_z = renderer_3d_map_screen_y(sim, hits[i].y);
+        float hit_y = RENDERER_BEAM_Y + (hits[i].z / 0.004f) * 0.72f;
+        float fade = 1.0f / (1.0f + hits[i].age_sec * 0.35f);
+        unsigned char alpha = (unsigned char)(85.0f + fade * 170.0f);
+        float radius = 0.024f + fade * 0.018f;
+
+        Color col = (hits[i].age_sec < 0.2f)
+            ? (Color){245, 255, 255, alpha}
+            : (Color){base_col.r, base_col.g, base_col.b, alpha};
+        DrawSphere((Vector3){sx, hit_y, hit_z}, radius, col);
+    }
+}
+
 void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *cam) {
     if (!quantum_sim_is_valid(sim) || cam == NULL) {
         return;
@@ -376,15 +480,87 @@ void renderer_3d_draw_scene(const QuantumSim *sim, const LabCameraController *ca
     renderer_3d_draw_electron_gun(sim);
     renderer_3d_draw_slit_barrier(sim);
     renderer_3d_draw_detector_screen(sim);
+    renderer_3d_draw_particles(sim);
+    renderer_3d_draw_hit_markers(sim);
     EndMode3D();
+}
+
+static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, int screen_h) {
+    const int box_w = 360;
+    const int box_h = 164;
+    if (screen_w < box_w + 32 || screen_h < box_h + 32) {
+        return;
+    }
+
+    int box_x = screen_w - box_w - 16;
+    int box_y = screen_h - box_h - 16;
+    DrawRectangle(box_x, box_y, box_w, box_h, (Color){16, 22, 32, 222});
+    DrawRectangleLines(box_x, box_y, box_w, box_h, (Color){70, 120, 170, 230});
+
+    char header[96];
+    snprintf(header,
+             sizeof(header),
+             "DETECTOR INTENSITY  Hits:%zu  V:%.2f",
+             quantum_sim_total_hits(sim),
+             quantum_sim_fringe_contrast(sim));
+    DrawText(header, box_x + 10, box_y + 8, 13, (Color){218, 236, 255, 255});
+
+    int plot_x = box_x + 14;
+    int plot_y = box_y + 30;
+    int plot_w = box_w - 28;
+    int plot_h = box_h - 58;
+    DrawRectangle(plot_x, plot_y, plot_w, plot_h, (Color){10, 14, 22, 240});
+    DrawRectangleLines(plot_x, plot_y, plot_w, plot_h, (Color){44, 62, 86, 255});
+
+    float hist[QUANTUM_SIM_PROFILE_BINS];
+    float analytical[QUANTUM_SIM_PROFILE_BINS];
+    if (!quantum_sim_get_histogram(sim, hist, QUANTUM_SIM_PROFILE_BINS) ||
+        !quantum_sim_get_analytical_profile(sim, analytical, QUANTUM_SIM_PROFILE_BINS)) {
+        return;
+    }
+
+    Color bar_col = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+    bar_col.a = 165;
+    float bin_w = (float)plot_w / (float)QUANTUM_SIM_PROFILE_BINS;
+
+    for (size_t i = 0; i < QUANTUM_SIM_PROFILE_BINS; ++i) {
+        float h_norm = hist[i];
+        if (h_norm > 0.0f) {
+            int bh = (int)(h_norm * (float)(plot_h - 4));
+            int bx = plot_x + (int)((float)i * bin_w);
+            int bw = (int)ceilf(bin_w);
+            DrawRectangle(bx, plot_y + plot_h - bh - 1, bw, bh, bar_col);
+        }
+    }
+
+    Color curve_col = (Color){255, 210, 90, 245};
+    for (size_t i = 0; i + 1 < QUANTUM_SIM_PROFILE_BINS; ++i) {
+        Vector2 p0 = {
+            (float)plot_x + ((float)i + 0.5f) * bin_w,
+            (float)(plot_y + plot_h - 2) - analytical[i] * (float)(plot_h - 6)
+        };
+        Vector2 p1 = {
+            (float)plot_x + ((float)(i + 1) + 0.5f) * bin_w,
+            (float)(plot_y + plot_h - 2) - analytical[i + 1] * (float)(plot_h - 6)
+        };
+        DrawLineEx(p0, p1, 2.0f, curve_col);
+    }
+
+    /* Compact legend */
+    DrawRectangle(plot_x, box_y + box_h - 20, 10, 10, bar_col);
+    DrawText("Simulated Hits", plot_x + 14, box_y + box_h - 21, 11, (Color){188, 212, 232, 255});
+    DrawLineEx((Vector2){(float)(plot_x + 135), (float)(box_y + box_h - 15)},
+               (Vector2){(float)(plot_x + 151), (float)(box_y + box_h - 15)},
+               2.0f,
+               curve_col);
+    DrawText("Analytical I(y)", plot_x + 156, box_y + box_h - 21, 11, (Color){255, 224, 140, 255});
 }
 
 void renderer_3d_draw_overlay(const QuantumSim *sim,
                               const LabCameraController *cam,
                               int screen_w,
                               int screen_h) {
-    (void)screen_h;
-    if (!quantum_sim_is_valid(sim) || cam == NULL || screen_w <= 0) {
+    if (!quantum_sim_is_valid(sim) || cam == NULL || screen_w <= 0 || screen_h <= 0) {
         return;
     }
 
@@ -394,4 +570,6 @@ void renderer_3d_draw_overlay(const QuantumSim *sim,
     DrawRectangle(16, 44, 248, 28, (Color){18, 24, 34, 200});
     DrawRectangleLines(16, 44, 248, 28, (Color){72, 130, 180, 220});
     DrawText(view_label, 24, 51, 14, (Color){210, 232, 255, 255});
+
+    draw_intensity_histogram_hud(sim, screen_w, screen_h);
 }

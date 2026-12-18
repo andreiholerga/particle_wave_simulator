@@ -74,10 +74,34 @@ static void test_intensity_color_map(void) {
     TEST_ASSERT_EQUAL_UINT8(255, peak.b);
 }
 
+static void test_screen_y_and_slit_mapping(void) {
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, renderer_3d_map_screen_y(NULL, 0.01f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, renderer_3d_slit_half_sep_world(NULL));
+
+    QuantumSim sim = quantum_sim_create(55ULL);
+    TEST_ASSERT_TRUE(quantum_sim_is_valid(&sim));
+
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, renderer_3d_map_screen_y(&sim, NAN));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, -RENDERER_SCREEN_HALF_Z, renderer_3d_map_screen_y(&sim, -1.0f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, RENDERER_SCREEN_HALF_Z, renderer_3d_map_screen_y(&sim, 1.0f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, renderer_3d_map_screen_y(&sim, 0.0f));
+
+    float dbl_sep = renderer_3d_slit_half_sep_world(&sim);
+    TEST_ASSERT_TRUE(dbl_sep > 0.1f);
+
+    SimParams single = sim.params;
+    single.slit_mode = WAVE_MODE_SINGLE_SLIT;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &single).valid);
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, renderer_3d_slit_half_sep_world(&sim));
+
+    quantum_sim_destroy(&sim);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_renderer_screen_x_mapping);
     RUN_TEST(test_wavelength_color_spectrum);
     RUN_TEST(test_intensity_color_map);
+    RUN_TEST(test_screen_y_and_slit_mapping);
     return UNITY_END();
 }
