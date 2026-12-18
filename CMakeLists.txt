@@ -46,6 +46,7 @@ if(ENABLE_COVERAGE)
 endif()
 
 add_library(services_lib STATIC
+    src/services/detector_screen.c
     src/services/validation.c
 )
 target_include_directories(services_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -93,3 +94,7 @@ add_test(NAME pde_solver_tests COMMAND test_pde_solver)
 add_executable(test_validation tests/test_validation.c)
 target_link_libraries(test_validation PRIVATE services_lib unity)
 add_test(NAME validation_tests COMMAND test_validation)
+
+add_executable(test_detector_screen tests/test_detector_screen.c)
+target_link_libraries(test_detector_screen PRIVATE services_lib unity)
+add_test(NAME detector_screen_tests COMMAND test_detector_screen)
