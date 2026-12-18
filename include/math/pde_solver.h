@@ -49,6 +49,18 @@ typedef struct {
 } PdeSolver;
 
 /**
+ * @brief Descriptor for a vertical single-slit or double-slit potential barrier.
+ */
+typedef struct {
+    size_t barrier_x;        /**< Leftmost column index of the barrier wall (< width). */
+    size_t thickness;        /**< Wall thickness in cells (>= 1). */
+    size_t slit_count;       /**< Number of apertures (1 or 2). */
+    size_t slit_width;       /**< Vertical aperture height per slit in cells (>= 1). */
+    size_t slit_separation;  /**< Center-to-center slit spacing in cells (for slit_count == 2). */
+    float barrier_potential; /**< Positive finite potential energy V0 on wall cells. */
+} PdeSlitBarrier;
+
+/**
  * @brief Returns a safe, stable default configuration for the 2D PDE solver.
  * @return Default PdeConfig.
  */
@@ -161,5 +173,45 @@ bool pde_solver_intensity_column(const PdeSolver *solver,
                                  size_t x,
                                  float *out_intensities,
                                  size_t out_len);
+
+/**
+ * @brief Clears potential and builds a validated single-slit or double-slit barrier.
+ * @param solver Pointer to a valid PdeSolver.
+ * @param barrier Pointer to barrier geometry descriptor.
+ * @return true if built successfully, false if solver or barrier parameters are invalid.
+ */
+bool pde_solver_build_slit_barrier(PdeSolver *solver, const PdeSlitBarrier *barrier);
+
+/**
+ * @brief Convenience wrapper that clears potential and builds a centered single-slit barrier.
+ * @param solver Pointer to a valid PdeSolver.
+ * @param barrier_x Leftmost column of the wall (< width).
+ * @param thickness Wall thickness in cells (>= 1).
+ * @param slit_width Aperture height in cells (>= 1, < height).
+ * @param barrier_potential Positive finite wall potential V0.
+ * @return true if built successfully, false on invalid inputs.
+ */
+bool pde_solver_build_single_slit(PdeSolver *solver,
+                                  size_t barrier_x,
+                                  size_t thickness,
+                                  size_t slit_width,
+                                  float barrier_potential);
+
+/**
+ * @brief Convenience wrapper that clears potential and builds a centered double-slit barrier.
+ * @param solver Pointer to a valid PdeSolver.
+ * @param barrier_x Leftmost column of the wall (< width).
+ * @param thickness Wall thickness in cells (>= 1).
+ * @param slit_width Aperture height per slit in cells (>= 1).
+ * @param slit_separation Center-to-center spacing (> slit_width, fits inside height).
+ * @param barrier_potential Positive finite wall potential V0.
+ * @return true if built successfully, false on invalid inputs.
+ */
+bool pde_solver_build_double_slit(PdeSolver *solver,
+                                  size_t barrier_x,
+                                  size_t thickness,
+                                  size_t slit_width,
+                                  size_t slit_separation,
+                                  float barrier_potential);
 
 #endif /* DOUBLE_SLIT_MATH_PDE_SOLVER_H */

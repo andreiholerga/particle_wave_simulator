@@ -319,3 +319,88 @@ bool pde_solver_intensity_column(const PdeSolver *solver,
     }
     return true;
 }
+
+static bool is_cell_in_aperture(size_t y,
+                                size_t s1_start,
+                                size_t s1_end,
+                                size_t s2_start,
+                                size_t s2_end) {
+    bool in_first = (y >= s1_start && y < s1_end);
+    bool in_second = (y >= s2_start && y < s2_end);
+    return in_first || in_second;
+}
+
+bool pde_solver_build_slit_barrier(PdeSolver *solver, const PdeSlitBarrier *barrier) {
+    if (!pde_solver_is_valid(solver) || barrier == NULL) {
+        return false;
+    }
+    if (barrier->thickness == 0 ||
+        barrier->barrier_x >= solver->width ||
+        barrier->thickness > solver->width - barrier->barrier_x) {
+        return false;
+    }
+    if (barrier->slit_count != 1 && barrier->slit_count != 2) {
+        return false;
+    }
+    if (barrier->slit_width == 0 || barrier->slit_width >= solver->height) {
+        return false;
+    }
+    if (!is_positive_finite(barrier->barrier_potential)) {
+        return false;
+    }
+
+    size_t s1_start = 0;
+    size_t s1_end = 0;
+    size_t s2_start = 0;
+    size_t s2_end = 0;
+
+    if (barrier->slit_count == 1) {
+        s1_start = (solver->height - barrier->slit_width) / 2;
+        s1_end = s1_start + barrier->slit_width;
+    } else {
+        if (barrier->slit_separation <= barrier->slit_width ||
+            barrier->slit_separation > solver->height - barrier->slit_width) {
+            return false;
+        }
+        size_t total_span = barrier->slit_separation + barrier->slit_width;
+        s1_start = (solver->height - total_span) / 2;
+        s1_end = s1_start + barrier->slit_width;
+        s2_start = s1_start + barrier->slit_separation;
+        s2_end = s2_start + barrier->slit_width;
+    }
+
+    pde_solver_clear_potential(solver);
+    size_t x_end = barrier->barrier_x + barrier->thickness;
+    for (size_t y = 0; y < solver->height; ++y) {
+        if (is_cell_in_aperture(y, s1_start, s1_end, s2_start, s2_end)) {
+            continue;
+        }
+        for (size_t x = barrier->barrier_x; x < x_end; ++x) {
+            solver->potential[y * solver->width + x] = barrier->barrier_potential;
+        }
+    }
+    return true;
+}
+
+bool pde_solver_build_single_slit(PdeSolver *solver,
+                                  size_t barrier_x,
+                                  size_t thickness,
+                                  size_t slit_width,
+                                  float barrier_potential) {
+    PdeSlitBarrier barrier = {
+        barrier_x, thickness, 1, slit_width, 0, barrier_potential
+    };
+    return pde_solver_build_slit_barrier(solver, &barrier);
+}
+
+bool pde_solver_build_double_slit(PdeSolver *solver,
+                                  size_t barrier_x,
+                                  size_t thickness,
+                                  size_t slit_width,
+                                  size_t slit_separation,
+                                  float barrier_potential) {
+    PdeSlitBarrier barrier = {
+        barrier_x, thickness, 2, slit_width, slit_separation, barrier_potential
+    };
+    return pde_solver_build_slit_barrier(solver, &barrier);
+}

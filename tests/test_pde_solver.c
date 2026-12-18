@@ -227,11 +227,114 @@ static void test_absorbing_boundary_damping(void) {
     pde_solver_destroy(&solver);
 }
 
+static void test_slit_barrier_validation(void) {
+    PdeConfig cfg = pde_config_default();
+    cfg.width = 24;
+    cfg.height = 20;
+    cfg.sponge_width = 2;
+    PdeSolver solver = pde_solver_create(&cfg);
+    TEST_ASSERT_TRUE(pde_solver_is_valid(&solver));
+
+    PdeSlitBarrier valid = {10, 2, 2, 3, 9, 25.0f};
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(NULL, &valid));
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, NULL));
+
+    PdeSlitBarrier bad = valid;
+    bad.thickness = 0;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.barrier_x = 24;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.barrier_x = 22;
+    bad.thickness = 3;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.slit_count = 3;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.slit_width = 0;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.slit_width = 20;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.barrier_potential = 0.0f;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.barrier_potential = NAN;
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.slit_separation = 3; /* <= slit_width: no central divider */
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    bad = valid;
+    bad.slit_separation = 18; /* 18 + 3 = 21 > height(20) */
+    TEST_ASSERT_FALSE(pde_solver_build_slit_barrier(&solver, &bad));
+
+    pde_solver_destroy(&solver);
+}
+
+static void test_single_and_double_slit_barriers(void) {
+    PdeConfig cfg = pde_config_default();
+    cfg.width = 48;
+    cfg.height = 32;
+    cfg.sponge_width = 4;
+    cfg.sponge_strength = 0.15f;
+    PdeSolver solver = pde_solver_create(&cfg);
+    TEST_ASSERT_TRUE(pde_solver_is_valid(&solver));
+
+    /* Single slit of width 4 centered on height 32 => open rows [14, 18) */
+    TEST_ASSERT_TRUE(pde_solver_build_single_slit(&solver, 20, 2, 4, 20.0f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 20, 13));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 20, 14));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 21, 17));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 21, 18));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 19, 0));
+
+    /* Double slit: width 4, separation 12 => span 16, open rows [8, 12) and [20, 24) */
+    TEST_ASSERT_TRUE(pde_solver_build_double_slit(&solver, 20, 2, 4, 12, 20.0f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 20, 7));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 20, 8));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 21, 11));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 20, 12));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 20, 16));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 20, 20));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, pde_solver_get_potential(&solver, 21, 23));
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, pde_solver_get_potential(&solver, 21, 24));
+
+    /* Launch a wide wavepacket centered on the symmetry axis y = 15.5 toward the double slit */
+    TEST_ASSERT_TRUE(pde_solver_seed_wavepacket(
+        &solver, vec2_create(12.0f, 15.5f), vec2_create(1.6f, 0.0f), 6.0f, 1.0f));
+    TEST_ASSERT_TRUE(pde_solver_step_n(&solver, 120));
+
+    float transmitted[32] = {0};
+    TEST_ASSERT_TRUE(pde_solver_intensity_column(&solver, 26, transmitted, 32));
+    float total_transmitted = 0.0f;
+    for (size_t y = 0; y < 32; ++y) {
+        total_transmitted += transmitted[y];
+        TEST_ASSERT_FLOAT_WITHIN(1e-4f, transmitted[y], transmitted[31 - y]);
+    }
+    TEST_ASSERT_TRUE(total_transmitted > 0.05f);
+
+    pde_solver_destroy(&solver);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_config_and_lifecycle_validation);
     RUN_TEST(test_potential_reset_and_wavepacket_validation);
     RUN_TEST(test_free_space_probability_conservation);
     RUN_TEST(test_absorbing_boundary_damping);
+    RUN_TEST(test_slit_barrier_validation);
+    RUN_TEST(test_single_and_double_slit_barriers);
     return UNITY_END();
 }
