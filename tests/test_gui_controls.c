@@ -65,6 +65,35 @@ static void test_apply_draft_valid_and_invalid(void) {
     TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
     TEST_ASSERT_EQUAL_INT(VAL_ERR_NON_FINITE, state.last_status.code);
 
+    /* Sanitize recovers cleanly */
+    TEST_ASSERT_TRUE(gui_controls_sanitize_draft(&state, &sim));
+    TEST_ASSERT_TRUE(state.last_status.valid);
+    TEST_ASSERT_FALSE(gui_controls_sanitize_draft(NULL, &sim));
+    TEST_ASSERT_FALSE(gui_controls_sanitize_draft(&state, NULL));
+
+    quantum_sim_destroy(&sim);
+}
+
+static void test_presets_and_labels(void) {
+    TEST_ASSERT_EQUAL_STRING("Custom", gui_controls_preset_name(-1));
+    TEST_ASSERT_EQUAL_STRING("Custom", gui_controls_preset_name(GUI_PRESET_COUNT));
+    TEST_ASSERT_EQUAL_STRING("Young 2-Slit", gui_controls_preset_name(0));
+
+    QuantumSim sim = quantum_sim_create(123ULL);
+    GuiControlsState state = gui_controls_create(&sim);
+
+    for (int i = 0; i < GUI_PRESET_COUNT; ++i) {
+        TEST_ASSERT_TRUE(gui_controls_apply_preset(&state, &sim, i));
+        TEST_ASSERT_TRUE(state.last_status.valid);
+        TEST_ASSERT_EQUAL_INT(i, state.active_preset);
+    }
+    TEST_ASSERT_EQUAL_INT(WAVE_MODE_DOUBLE_SLIT, sim.params.slit_mode);
+
+    TEST_ASSERT_FALSE(gui_controls_apply_preset(NULL, &sim, 0));
+    TEST_ASSERT_FALSE(gui_controls_apply_preset(&state, NULL, 0));
+    TEST_ASSERT_FALSE(gui_controls_apply_preset(&state, &sim, -1));
+    TEST_ASSERT_FALSE(gui_controls_apply_preset(&state, &sim, GUI_PRESET_COUNT));
+
     quantum_sim_destroy(&sim);
 }
 
@@ -72,5 +101,6 @@ int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_sync_and_panel_bounds);
     RUN_TEST(test_apply_draft_valid_and_invalid);
+    RUN_TEST(test_presets_and_labels);
     return UNITY_END();
 }

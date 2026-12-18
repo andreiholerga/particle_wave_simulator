@@ -72,12 +72,80 @@ bool gui_controls_apply_draft(GuiControlsState *state, QuantumSim *sim) {
     return state->last_status.valid;
 }
 
+const char *gui_controls_preset_name(int preset_index) {
+    static const char *const k_names[GUI_PRESET_COUNT] = {
+        "Young 2-Slit",
+        "1-Slit Diff",
+        "Which-Way",
+        "Short UV"
+    };
+    if (preset_index < 0 || preset_index >= GUI_PRESET_COUNT) {
+        return "Custom";
+    }
+    return k_names[preset_index];
+}
+
+bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int preset_index) {
+    if (state == NULL || !quantum_sim_is_valid(sim) ||
+        preset_index < 0 || preset_index >= GUI_PRESET_COUNT) {
+        return false;
+    }
+
+    SimParams p = validation_default_params();
+    if (preset_index == 0) {
+        p.wavelength_nm = 550.0f;
+        p.slit_width_um = 20.0f;
+        p.slit_separation_um = 100.0f;
+        p.screen_distance_m = 1.5f;
+        p.emission_rate = 160.0f;
+        p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
+        p.display_mode = SIM_MODE_HYBRID;
+    } else if (preset_index == 1) {
+        p.wavelength_nm = 520.0f;
+        p.slit_width_um = 35.0f;
+        p.slit_separation_um = 100.0f;
+        p.screen_distance_m = 1.8f;
+        p.emission_rate = 140.0f;
+        p.slit_mode = WAVE_MODE_SINGLE_SLIT;
+        p.display_mode = SIM_MODE_HYBRID;
+    } else if (preset_index == 2) {
+        p.wavelength_nm = 550.0f;
+        p.slit_width_um = 20.0f;
+        p.slit_separation_um = 100.0f;
+        p.screen_distance_m = 1.5f;
+        p.emission_rate = 180.0f;
+        p.slit_mode = WAVE_MODE_WHICH_WAY;
+        p.display_mode = SIM_MODE_HYBRID;
+    } else {
+        p.wavelength_nm = 380.0f;
+        p.slit_width_um = 15.0f;
+        p.slit_separation_um = 180.0f;
+        p.screen_distance_m = 2.2f;
+        p.emission_rate = 240.0f;
+        p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
+        p.display_mode = SIM_MODE_HYBRID;
+    }
+
+    state->draft_params = p;
+    state->active_preset = preset_index;
+    return gui_controls_apply_draft(state, sim);
+}
+
+bool gui_controls_sanitize_draft(GuiControlsState *state, QuantumSim *sim) {
+    if (state == NULL || !quantum_sim_is_valid(sim)) {
+        return false;
+    }
+    state->draft_params = validation_clamp_params(&state->draft_params);
+    state->active_preset = -1;
+    return gui_controls_apply_draft(state, sim);
+}
+
 Rectangle gui_controls_panel_bounds(int screen_h, bool collapsed) {
     int max_h = (screen_h > 140) ? (screen_h - 100) : 140;
     if (collapsed) {
         return (Rectangle){16.0f, 82.0f, (float)GUI_PANEL_WIDTH, 30.0f};
     }
-    float panel_h = (max_h < 500) ? (float)max_h : 500.0f;
+    float panel_h = (max_h < 530) ? (float)max_h : 530.0f;
     return (Rectangle){16.0f, 82.0f, (float)GUI_PANEL_WIDTH, panel_h};
 }
 
@@ -99,12 +167,62 @@ static bool draw_labeled_slider(float x,
     return fabsf(*value - prev) > 1e-4f;
 }
 
+static int draw_mode_row(float x,
+                         float y,
+                         float w,
+                         const char *title,
+                         const char *const *labels,
+                         int count,
+                         int active_idx) {
+    GuiLabel((Rectangle){x, y, w, 16.0f}, title);
+    float gap = 4.0f;
+    float btn_w = (w - gap * (float)(count - 1)) / (float)count;
+    int clicked = -1;
+
+    for (int i = 0; i < count; ++i) {
+        Rectangle r = {x + (float)i * (btn_w + gap), y + 18.0f, btn_w, 22.0f};
+        bool is_active = (i == active_idx);
+        if (is_active) {
+            GuiSetStyle(BUTTON, BASE_COLOR_NORMAL, 0x2f6ba8ff);
+            GuiSetStyle(BUTTON, BORDER_COLOR_NORMAL, 0x7fd2ffff);
+        }
+        if (GuiButton(r, labels[i])) {
+            clicked = i;
+        }
+        if (is_active) {
+            GuiSetStyle(BUTTON, BASE_COLOR_NORMAL, 0x1d2738ff);
+            GuiSetStyle(BUTTON, BORDER_COLOR_NORMAL, 0x456084ff);
+        }
+    }
+    return clicked;
+}
+
+static void draw_validation_banner(GuiControlsState *state,
+                                   QuantumSim *sim,
+                                   float x,
+                                   float y,
+                                   float w) {
+    if (state->last_status.valid) {
+        DrawRectangle((int)x, (int)y, (int)w, 30, (Color){18, 48, 36, 220});
+        DrawRectangleLines((int)x, (int)y, (int)w, 30, (Color){62, 190, 128, 220});
+        DrawText("STATUS: Valid configuration", (int)x + 8, (int)y + 8, 12, (Color){155, 245, 195, 255});
+        return;
+    }
+
+    DrawRectangle((int)x, (int)y, (int)w, 54, (Color){78, 20, 28, 235});
+    DrawRectangleLines((int)x, (int)y, (int)w, 54, (Color){240, 88, 96, 255});
+    DrawText("INVALID PARAMETER:", (int)x + 8, (int)y + 6, 11, (Color){255, 170, 175, 255});
+    DrawText(state->last_status.message, (int)x + 8, (int)y + 21, 10, (Color){255, 230, 230, 255});
+    if (GuiButton((Rectangle){x + w - 54.0f, y + 4.0f, 48.0f, 18.0f}, "Clamp")) {
+        gui_controls_sanitize_draft(state, sim);
+    }
+}
+
 void gui_controls_draw(GuiControlsState *state,
                        QuantumSim *sim,
                        LabCameraController *cam,
                        int screen_w,
                        int screen_h) {
-    (void)cam;
     if (state == NULL || !quantum_sim_is_valid(sim) || screen_w <= 0 || screen_h <= 0) {
         return;
     }
@@ -185,4 +303,55 @@ void gui_controls_draw(GuiControlsState *state,
         state->active_preset = -1;
         gui_controls_apply_draft(state, sim);
     }
+
+    cursor_y += 44.0f;
+    static const char *const k_slit_labels[3] = {"1-Slit", "2-Slit", "Observer"};
+    int slit_pick = draw_mode_row(
+        inner_x, cursor_y, inner_w, "Slit Mode", k_slit_labels, 3, (int)state->draft_params.slit_mode);
+    if (slit_pick >= 0 && slit_pick != (int)state->draft_params.slit_mode) {
+        state->draft_params.slit_mode = (WaveSlitMode)slit_pick;
+        state->active_preset = -1;
+        gui_controls_apply_draft(state, sim);
+    }
+
+    cursor_y += 46.0f;
+    static const char *const k_disp_labels[3] = {"Wave", "Particle", "Hybrid"};
+    int disp_pick = draw_mode_row(
+        inner_x, cursor_y, inner_w, "Physics View", k_disp_labels, 3, (int)state->draft_params.display_mode);
+    if (disp_pick >= 0 && disp_pick != (int)state->draft_params.display_mode) {
+        state->draft_params.display_mode = (SimDisplayMode)disp_pick;
+        state->active_preset = -1;
+        gui_controls_apply_draft(state, sim);
+    }
+
+    cursor_y += 46.0f;
+    if (cam != NULL) {
+        static const char *const k_cam_labels[2] = {"3D Wave Mesh", "2D Heatmap"};
+        int cam_pick = draw_mode_row(
+            inner_x, cursor_y, inner_w, "Projection", k_cam_labels, 2, cam->top_down_mode ? 1 : 0);
+        if (cam_pick >= 0) {
+            camera_controller_set_top_down(cam, cam_pick == 1);
+        }
+    }
+
+    cursor_y += 46.0f;
+    GuiLabel((Rectangle){inner_x, cursor_y, inner_w, 16.0f}, "Presets");
+    float half_w = 0.5f * (inner_w - 4.0f);
+    for (int i = 0; i < GUI_PRESET_COUNT; ++i) {
+        float bx = inner_x + (float)(i % 2) * (half_w + 4.0f);
+        float by = cursor_y + 18.0f + (float)(i / 2) * 24.0f;
+        bool active_p = (state->active_preset == i);
+        if (active_p) {
+            GuiSetStyle(BUTTON, BASE_COLOR_NORMAL, 0x2f6ba8ff);
+        }
+        if (GuiButton((Rectangle){bx, by, half_w, 20.0f}, gui_controls_preset_name(i))) {
+            gui_controls_apply_preset(state, sim, i);
+        }
+        if (active_p) {
+            GuiSetStyle(BUTTON, BASE_COLOR_NORMAL, 0x1d2738ff);
+        }
+    }
+
+    cursor_y += 72.0f;
+    draw_validation_banner(state, sim, inner_x, cursor_y, inner_w);
 }

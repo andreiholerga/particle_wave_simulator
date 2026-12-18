@@ -13,6 +13,8 @@
 
 /** @brief Fixed width of the expanded left-hand GUI control panel in pixels. */
 #define GUI_PANEL_WIDTH 300
+/** @brief Number of built-in physics experiment presets. */
+#define GUI_PRESET_COUNT 4
 
 /**
  * @brief UI state backing the interactive simulation control panel.
@@ -46,6 +48,30 @@ void gui_controls_sync_from_sim(GuiControlsState *state, const QuantumSim *sim);
  * @return true if accepted by validation, false if rejected or inputs are invalid.
  */
 bool gui_controls_apply_draft(GuiControlsState *state, QuantumSim *sim);
+
+/**
+ * @brief Returns the human-readable label for a built-in experiment preset index.
+ * @param preset_index Index in [0, GUI_PRESET_COUNT - 1].
+ * @return Static string name, or "Custom" if out of range.
+ */
+const char *gui_controls_preset_name(int preset_index);
+
+/**
+ * @brief Applies one of the built-in validated physics experiment presets to state and sim.
+ * @param state Pointer to GuiControlsState.
+ * @param sim Pointer to QuantumSim.
+ * @param preset_index Preset index in [0, GUI_PRESET_COUNT - 1].
+ * @return true if preset was valid and applied, false on invalid pointer or index.
+ */
+bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int preset_index);
+
+/**
+ * @brief Clamps an invalid draft into safe bounds via Layer 2 validation and applies it.
+ * @param state Pointer to GuiControlsState.
+ * @param sim Pointer to QuantumSim.
+ * @return true if sanitized and applied, false if pointers are invalid.
+ */
+bool gui_controls_sanitize_draft(GuiControlsState *state, QuantumSim *sim);
 
 /**
  * @brief Computes the bounding rectangle of the left-hand GUI control panel.
