@@ -119,6 +119,10 @@ add_executable(test_quantum_sim tests/test_quantum_sim.c)
 target_link_libraries(test_quantum_sim PRIVATE services_lib unity)
 add_test(NAME quantum_sim_tests COMMAND test_quantum_sim)
 
+add_executable(test_quantum_integration tests/test_quantum_integration.c)
+target_link_libraries(test_quantum_integration PRIVATE services_lib unity)
+add_test(NAME quantum_integration_tests COMMAND test_quantum_integration)
+
 add_executable(test_camera_controller tests/test_camera_controller.c)
 target_link_libraries(test_camera_controller PRIVATE ui_lib unity)
 add_test(NAME camera_controller_tests COMMAND test_camera_controller)
