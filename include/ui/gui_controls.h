@@ -10,11 +10,41 @@
 #include "services/quantum_sim.h"
 #include "ui/camera_controller.h"
 #include <stdbool.h>
+#include <stddef.h>
 
 /** @brief Fixed width of the expanded left-hand GUI control panel in pixels. */
 #define GUI_PANEL_WIDTH 300
 /** @brief Number of built-in physics experiment presets. */
 #define GUI_PRESET_COUNT 4
+
+/**
+ * @brief Discrete simulation and panel commands triggered by buttons or keyboard shortcuts.
+ */
+typedef enum {
+    GUI_ACTION_NONE = 0,     /**< No-op command. */
+    GUI_ACTION_TOGGLE_PAUSE, /**< Toggle paused/running state ([Space]). */
+    GUI_ACTION_STEP_ONCE,    /**< Pause if needed and advance one discrete frame ([S]). */
+    GUI_ACTION_RESET,        /**< Reset wave field, active particles, and screen hits ([R]). */
+    GUI_ACTION_TOGGLE_PANEL, /**< Collapse or expand the control panel ([H]). */
+    GUI_ACTION_PRESET_1,     /**< Apply preset 0: Young 2-Slit ([1]). */
+    GUI_ACTION_PRESET_2,     /**< Apply preset 1: Narrow 1-Slit ([2]). */
+    GUI_ACTION_PRESET_3,     /**< Apply preset 2: Observer Collapse ([3]). */
+    GUI_ACTION_PRESET_4      /**< Apply preset 3: Short-Wave UV ([4]). */
+} GuiControlAction;
+
+/**
+ * @brief Live telemetry snapshot collected from QuantumSim and GuiControlsState.
+ */
+typedef struct {
+    size_t total_hits;               /**< Total particle hits accumulated on detector screen. */
+    size_t active_particles;         /**< Number of particles currently in flight. */
+    float fringe_spacing_mm;         /**< Theoretical fringe spacing (lambda * L / d) in mm. */
+    float fringe_contrast;           /**< Michelson fringe contrast ratio in [0.0f, 1.0f]. */
+    float elapsed_time;              /**< Accumulated simulation time in seconds. */
+    bool paused;                     /**< True when simulation is paused. */
+    bool validation_valid;           /**< True if active draft/sim validation succeeded. */
+    ValidationCode validation_code;  /**< Latest validation status code. */
+} GuiTelemetry;
 
 /**
  * @brief UI state backing the interactive simulation control panel.
@@ -80,6 +110,38 @@ bool gui_controls_sanitize_draft(GuiControlsState *state, QuantumSim *sim);
  * @return Raylib Rectangle for the panel.
  */
 Rectangle gui_controls_panel_bounds(int screen_h, bool collapsed);
+
+/**
+ * @brief Collects live simulation telemetry and validation status for display.
+ * @param state Pointer to GuiControlsState (may be NULL; falls back to sim->last_validation).
+ * @param sim Pointer to QuantumSim (zeroes telemetry safely if NULL or invalid).
+ * @return Populated GuiTelemetry snapshot.
+ */
+GuiTelemetry gui_controls_collect_telemetry(const GuiControlsState *state,
+                                            const QuantumSim *sim);
+
+/**
+ * @brief Executes a transport, panel, or preset control action safely.
+ * @param state Pointer to GuiControlsState (required for panel and preset actions).
+ * @param sim Pointer to QuantumSim (required for simulation and preset actions).
+ * @param action Command to execute.
+ * @param step_dt Time step in seconds used by GUI_ACTION_STEP_ONCE (must be finite > 0).
+ * @return true if the action succeeded, false on invalid inputs or GUI_ACTION_NONE.
+ */
+bool gui_controls_execute_action(GuiControlsState *state,
+                                 QuantumSim *sim,
+                                 GuiControlAction action,
+                                 float step_dt);
+
+/**
+ * @brief Polls Raylib keyboard shortcuts ([Space], [S], [R], [H], [1]-[4]) and dispatches actions.
+ * @param state Pointer to GuiControlsState.
+ * @param sim Pointer to QuantumSim.
+ * @param step_dt Frame delta time in seconds used when triggering single-step.
+ */
+void gui_controls_handle_shortcuts(GuiControlsState *state,
+                                   QuantumSim *sim,
+                                   float step_dt);
 
 /**
  * @brief Draws the interactive raygui parameter panel and applies user edits to sim.

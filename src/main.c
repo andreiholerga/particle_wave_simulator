@@ -28,6 +28,7 @@ int main(void) {
         }
 
         camera_controller_update_input(&cam, dt);
+        gui_controls_handle_shortcuts(&gui, &sim, dt);
         quantum_sim_step(&sim, dt);
 
         BeginDrawing();
