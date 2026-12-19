@@ -35,6 +35,7 @@ add_library(math_lib STATIC
     src/math/wave_math.c
 )
 target_include_directories(math_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(math_lib PRIVATE -Wall -Wextra -Wpedantic)
 if(NOT WIN32)
     target_link_libraries(math_lib PUBLIC m)
 endif()
@@ -55,6 +56,7 @@ add_library(services_lib STATIC
     src/services/validation.c
 )
 target_include_directories(services_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(services_lib PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(services_lib PUBLIC math_lib)
 
 if(ENABLE_COVERAGE)
@@ -71,14 +73,17 @@ add_library(ui_lib STATIC
     src/ui/camera_controller.c
     src/ui/gui_controls.c
     src/ui/renderer_3d.c
+    src/ui/screenshot.c
 )
 target_include_directories(ui_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${raygui_SOURCE_DIR}/src
 )
+target_compile_options(ui_lib PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(ui_lib PUBLIC services_lib raylib)
 
 add_executable(sim src/main.c)
+target_compile_options(sim PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(sim PRIVATE ui_lib)
 
 enable_testing()
@@ -134,3 +139,7 @@ add_test(NAME renderer_3d_tests COMMAND test_renderer_3d)
 add_executable(test_gui_controls tests/test_gui_controls.c)
 target_link_libraries(test_gui_controls PRIVATE ui_lib unity)
 add_test(NAME gui_controls_tests COMMAND test_gui_controls)
+
+add_executable(test_screenshot tests/test_screenshot.c)
+target_link_libraries(test_screenshot PRIVATE ui_lib unity)
+add_test(NAME screenshot_tests COMMAND test_screenshot)

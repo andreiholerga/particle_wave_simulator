@@ -8,10 +8,17 @@
 #include "ui/camera_controller.h"
 #include "ui/gui_controls.h"
 #include "ui/renderer_3d.h"
+#include "ui/screenshot.h"
 
-int main(void) {
+int main(int argc, char **argv) {
     const int screenWidth = 1280;
     const int screenHeight = 760;
+
+    const char *capture_dir = NULL;
+    if (ui_screenshot_parse_capture_arg(argc, (const char *const *)argv, &capture_dir)) {
+        int saved = ui_screenshot_run_batch(capture_dir, screenWidth, screenHeight);
+        return (saved == (int)UI_CAPTURE_STATE_COUNT) ? 0 : 1;
+    }
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "Double-Slit Wave-Particle Simulator");
