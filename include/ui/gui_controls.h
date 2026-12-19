@@ -27,9 +27,9 @@ typedef enum {
     GUI_ACTION_RESET,        /**< Reset wave field, active particles, and screen hits ([R]). */
     GUI_ACTION_TOGGLE_PANEL, /**< Collapse or expand the control panel ([H]). */
     GUI_ACTION_PRESET_1,     /**< Apply preset 0: Young 2-Slit ([1]). */
-    GUI_ACTION_PRESET_2,     /**< Apply preset 1: Narrow 1-Slit ([2]). */
-    GUI_ACTION_PRESET_3,     /**< Apply preset 2: Observer Collapse ([3]). */
-    GUI_ACTION_PRESET_4      /**< Apply preset 3: Short-Wave UV ([4]). */
+    GUI_ACTION_PRESET_2,     /**< Apply preset 1: 1-Slit Diff ([2]). */
+    GUI_ACTION_PRESET_3,     /**< Apply preset 2: Which-Way ([3]). */
+    GUI_ACTION_PRESET_4      /**< Apply preset 3: Short UV ([4]). */
 } GuiControlAction;
 
 /**

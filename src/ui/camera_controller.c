@@ -8,8 +8,11 @@
 #include <math.h>
 #include <stddef.h>
 
+/** @brief Default horizontal camera orbit azimuth in radians. */
 #define CAM_DEFAULT_YAW 0.48f
+/** @brief Default vertical camera elevation angle in radians. */
 #define CAM_DEFAULT_PITCH 0.56f
+/** @brief Default radial camera distance from bench focal point. */
 #define CAM_DEFAULT_DISTANCE 10.5f
 
 static float clamp_f(float val, float min_v, float max_v) {

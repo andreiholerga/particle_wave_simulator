@@ -7,7 +7,9 @@
 #include <math.h>
 #include <string.h>
 
+/** @brief Mathematical constant pi in single precision for slit phase calculations. */
 #define SIM_PI 3.14159265358979323846f
+/** @brief Normalized laboratory particle flight speed from gun to detector screen. */
 #define SIM_PARTICLE_FLIGHT_SPEED 2.5f
 
 static void params_to_si(const SimParams *p,

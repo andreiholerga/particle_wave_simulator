@@ -10,6 +10,12 @@
 #include "ui/renderer_3d.h"
 #include "ui/screenshot.h"
 
+/**
+ * @brief Application entry point supporting interactive simulation and CLI "--capture-states".
+ * @param argc Command-line argument count.
+ * @param argv Command-line argument vector.
+ * @return Exit code (0 on clean shutdown or successful batch screenshot capture).
+ */
 int main(int argc, char **argv) {
     const int screenWidth = 1280;
     const int screenHeight = 760;

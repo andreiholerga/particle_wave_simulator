@@ -6,6 +6,7 @@
 #include "math/wave_math.h"
 #include <math.h>
 
+/** @brief Mathematical constant pi in single precision for wave optics formulas. */
 #define WAVE_PI 3.14159265358979323846f
 
 static bool is_finite_f(float x) {
