@@ -131,11 +131,57 @@ static void test_clamp_params_sanitization(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, 20.0f, single_clamped.slit_separation_um);
 }
 
+static void test_exact_boundaries_and_max_slit_overlap_clamping(void) {
+    /* Exact legal minimums */
+    SimParams min_p = {
+        SIM_MIN_WAVELENGTH_NM,
+        SIM_MIN_SLIT_WIDTH_UM,
+        SIM_MIN_SLIT_SEPARATION_UM,
+        SIM_MIN_SCREEN_DISTANCE_M,
+        SIM_MIN_EMISSION_RATE,
+        WAVE_MODE_DOUBLE_SLIT,
+        SIM_MODE_WAVE
+    };
+    ValidationResult res_min = validation_check_params(&min_p);
+    TEST_ASSERT_TRUE(res_min.valid);
+    TEST_ASSERT_EQUAL_STRING("Parameters valid.", res_min.message);
+
+    /* Exact legal maximums */
+    SimParams max_p = {
+        SIM_MAX_WAVELENGTH_NM,
+        SIM_MAX_SLIT_WIDTH_UM,
+        SIM_MAX_SLIT_SEPARATION_UM,
+        SIM_MAX_SCREEN_DISTANCE_M,
+        SIM_MAX_EMISSION_RATE,
+        WAVE_MODE_DOUBLE_SLIT,
+        SIM_MODE_PARTICLE
+    };
+    TEST_ASSERT_TRUE(validation_check_params(&max_p).valid);
+
+    /* Clamping when slit_width == SIM_MAX_SLIT_WIDTH_UM and separation overlaps */
+    SimParams max_overlap = max_p;
+    max_overlap.slit_separation_um = SIM_MAX_SLIT_WIDTH_UM;
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_SLITS_OVERLAP, validation_check_params(&max_overlap).code);
+    SimParams clamped = validation_clamp_params(&max_overlap);
+    TEST_ASSERT_TRUE(validation_check_params(&clamped).valid);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, SIM_MAX_SLIT_WIDTH_UM + 1.0f, clamped.slit_separation_um);
+
+    /* Negative infinity across every numeric field is safely rejected and sanitized */
+    SimParams neg_inf = {
+        -INFINITY, -INFINITY, -INFINITY, -INFINITY, -INFINITY,
+        (WaveSlitMode)-5, (SimDisplayMode)999
+    };
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_NON_FINITE, validation_check_params(&neg_inf).code);
+    SimParams fixed = validation_clamp_params(&neg_inf);
+    TEST_ASSERT_TRUE(validation_check_params(&fixed).valid);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_default_params_valid_and_finite_helper);
     RUN_TEST(test_individual_field_validators);
     RUN_TEST(test_check_params_failures);
     RUN_TEST(test_clamp_params_sanitization);
+    RUN_TEST(test_exact_boundaries_and_max_slit_overlap_clamping);
     return UNITY_END();
 }

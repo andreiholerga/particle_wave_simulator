@@ -157,6 +157,19 @@ static void test_fringe_contrast_calculation(void) {
     TEST_ASSERT_TRUE(detector_screen_record_hit(&small, -0.5f, 0.0f));
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, 1.0f, detector_screen_fringe_contrast(&small));
 
+    /* Equal counts in central window yield zero Michelson contrast */
+    DetectorScreen uniform = detector_screen_create(6, -3.0f, 3.0f, 16);
+    TEST_ASSERT_TRUE(detector_screen_record_hit(&uniform, -0.5f, 0.0f));
+    TEST_ASSERT_TRUE(detector_screen_record_hit(&uniform, 0.5f, 0.0f));
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, detector_screen_fringe_contrast(&uniform));
+
+    /* Phosphor age saturates cleanly under large positive dt without going negative */
+    detector_screen_tick_hits(&uniform, 100.0f);
+    DetectorHit aged[2] = {0};
+    TEST_ASSERT_EQUAL_UINT64(2U, (uint64_t)detector_screen_recent_hits(&uniform, aged, 2));
+    TEST_ASSERT_TRUE(aged[0].age_sec >= 100.0f);
+
+    detector_screen_destroy(&uniform);
     detector_screen_destroy(&small);
     detector_screen_destroy(&s);
 }
