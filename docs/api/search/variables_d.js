@@ -1,0 +1,20 @@
+var searchData=
+[
+  ['scratch_0',['scratch',['../struct_pde_solver.html#a0349bc8fd38d6524a924f464fbe8951b',1,'PdeSolver']]],
+  ['screen_1',['screen',['../struct_quantum_sim.html#aef514a4523ced62a4922dffc8ce0fd08',1,'QuantumSim']]],
+  ['screen_5fdistance_5fm_2',['screen_distance_m',['../struct_sim_params.html#a25761f0c6a4f1b78c914863555d3d4e9',1,'SimParams']]],
+  ['screen_5fhalf_5fwidth_5fm_3',['screen_half_width_m',['../struct_quantum_sim_config.html#a8ec936a092a954940b89c6b3590ce218',1,'QuantumSimConfig']]],
+  ['seed_4',['seed',['../struct_quantum_sim_config.html#aa0a8f2f29a5a1b4f1cdff1b564de0b50',1,'QuantumSimConfig']]],
+  ['sim_5ftime_5',['sim_time',['../struct_pde_solver.html#a3d612d6bbf76687a9197addd3e498bba',1,'PdeSolver']]],
+  ['slit_5fcount_6',['slit_count',['../struct_pde_slit_barrier.html#a2776e13e0e350d9255c030eb5a1f3ebf',1,'PdeSlitBarrier']]],
+  ['slit_5fmode_7',['slit_mode',['../struct_sim_params.html#aed20e0239d6832f1a4e68b85519035bf',1,'SimParams']]],
+  ['slit_5fseparation_8',['slit_separation',['../struct_pde_slit_barrier.html#a65b4b90373832bf8c3179d82c95754bb',1,'PdeSlitBarrier']]],
+  ['slit_5fseparation_5fum_9',['slit_separation_um',['../struct_sim_params.html#ac27b3c6dedef4ad05ac1721df5bb0a8c',1,'SimParams']]],
+  ['slit_5fwidth_10',['slit_width',['../struct_pde_slit_barrier.html#a0d9a418467232e829ad83778cd567a03',1,'PdeSlitBarrier']]],
+  ['slit_5fwidth_5fum_11',['slit_width_um',['../struct_sim_params.html#a0faf3c210e9fe286433520de90ba3d70',1,'SimParams']]],
+  ['slit_5fy_5fm_12',['slit_y_m',['../struct_sim_particle.html#a8a25b0af7f03972b5c99092920cb61ee',1,'SimParticle']]],
+  ['sponge_5fstrength_13',['sponge_strength',['../struct_pde_config.html#a0dee73fe9d96cb9f303625ea420b0394',1,'PdeConfig::sponge_strength'],['../struct_pde_solver.html#aecd2760104ef905bada9bff84462b5d0',1,'PdeSolver::sponge_strength']]],
+  ['sponge_5fwidth_14',['sponge_width',['../struct_pde_config.html#ab0fce9e61068050279a9220e4f04156f',1,'PdeConfig::sponge_width'],['../struct_pde_solver.html#a79d8b32126a0aa46f5419010fec16488',1,'PdeSolver::sponge_width']]],
+  ['state_15',['state',['../struct_sampler_rng.html#a2ce5cdddb7a771dbc8db010a00f2fe27',1,'SamplerRng']]],
+  ['step_5fcount_16',['step_count',['../struct_pde_solver.html#a386c26f246715600944da8b7d8f09aa7',1,'PdeSolver']]]
+];

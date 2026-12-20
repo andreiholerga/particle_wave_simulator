@@ -1,0 +1,25 @@
+var quantum__sim_8h =
+[
+    [ "QuantumSimConfig", "struct_quantum_sim_config.html", "struct_quantum_sim_config" ],
+    [ "SimParticle", "struct_sim_particle.html", "struct_sim_particle" ],
+    [ "QuantumSim", "struct_quantum_sim.html", "struct_quantum_sim" ],
+    [ "QUANTUM_SIM_PROFILE_BINS", "quantum__sim_8h.html#a87395173f35b8aaaefb0f2cd1e73b12e", null ],
+    [ "QUANTUM_SIM_MAX_ACTIVE_PARTICLES", "quantum__sim_8h.html#aa3bf527278bea426c98745437a9dd1dd", null ],
+    [ "QUANTUM_SIM_DEFAULT_MAX_HITS", "quantum__sim_8h.html#aa46b9cbce1ffc52151214e4f3f1ed1aa", null ],
+    [ "quantum_sim_default_config", "quantum__sim_8h.html#a1afba3ff523019e2cb5608d4cf5e4446", null ],
+    [ "quantum_sim_create", "quantum__sim_8h.html#adbccc384f19ed806fc7bfcd961a296ba", null ],
+    [ "quantum_sim_create_with_config", "quantum__sim_8h.html#a8db7c972cad3417ec54e0c6b28dd3f9c", null ],
+    [ "quantum_sim_destroy", "quantum__sim_8h.html#a5333fec61f8b3bab1359c10dea541104", null ],
+    [ "quantum_sim_is_valid", "quantum__sim_8h.html#a220acccf9db0f76782d760537d834c47", null ],
+    [ "quantum_sim_set_params", "quantum__sim_8h.html#a88fa1f74e0d348312536d04104c362d3", null ],
+    [ "quantum_sim_reset", "quantum__sim_8h.html#a13d2ed52fe8ef7678f79881123992e72", null ],
+    [ "quantum_sim_set_paused", "quantum__sim_8h.html#a98d2566df54fe7a5a4cfb30afacf6c9f", null ],
+    [ "quantum_sim_step", "quantum__sim_8h.html#a97bf8b7708d4988e361f0852c428d52b", null ],
+    [ "quantum_sim_step_once", "quantum__sim_8h.html#ac9f4ce0c3af16962695562e1cc4ae27d", null ],
+    [ "quantum_sim_get_analytical_profile", "quantum__sim_8h.html#a24750224159ef07956ba84c265f295b0", null ],
+    [ "quantum_sim_get_histogram", "quantum__sim_8h.html#ab9ee5369b7f2f806d7db4ca870e18c55", null ],
+    [ "quantum_sim_fringe_spacing_m", "quantum__sim_8h.html#a4c5d106634f6928af1bb23bed51e20eb", null ],
+    [ "quantum_sim_fringe_contrast", "quantum__sim_8h.html#a7c7b6747abf94bb18c6c09b4ace8ce3b", null ],
+    [ "quantum_sim_total_hits", "quantum__sim_8h.html#a1b46f550de526d380452c3b1d16fb8a9", null ],
+    [ "quantum_sim_active_particle_count", "quantum__sim_8h.html#af4b94123410f6c6fa21d1fbf6f434531", null ]
+];
