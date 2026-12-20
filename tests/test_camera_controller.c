@@ -74,9 +74,54 @@ static void test_orbit_pan_and_clamping(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, 4.0f, cam.target.z);
 }
 
+static void test_smooth_reset_and_cancellation(void) {
+    LabCameraController def = camera_controller_create();
+    LabCameraController cam = camera_controller_create();
+
+    /* Idle or bad args should not animate */
+    camera_controller_begin_smooth_reset(NULL);
+    TEST_ASSERT_FALSE(camera_controller_step_animation(NULL, 0.016f));
+    TEST_ASSERT_FALSE(camera_controller_step_animation(&cam, 0.016f));
+
+    /* Orbit away from default, toggle top-down, then trigger smooth reset */
+    camera_controller_orbit(&cam, 0.8f, 0.4f, 4.0f);
+    camera_controller_pan(&cam, 2.0f, -1.5f);
+    camera_controller_set_top_down(&cam, true);
+    camera_controller_begin_smooth_reset(&cam);
+    TEST_ASSERT_TRUE(cam.resetting);
+    TEST_ASSERT_FALSE(cam.top_down_mode);
+
+    /* Reject bad dt while leaving active reset intact */
+    TEST_ASSERT_FALSE(camera_controller_step_animation(&cam, 0.0f));
+    TEST_ASSERT_FALSE(camera_controller_step_animation(&cam, NAN));
+    TEST_ASSERT_TRUE(cam.resetting);
+
+    /* Halfway step moves smoothly toward default without overshooting */
+    float mid_dt = 0.5f * CAM_RESET_DURATION_SEC;
+    TEST_ASSERT_TRUE(camera_controller_step_animation(&cam, mid_dt));
+    TEST_ASSERT_TRUE(cam.resetting);
+    TEST_ASSERT_TRUE(fabsf(cam.yaw_rad - def.yaw_rad) < 0.8f);
+
+    /* Complete animation snaps to exact defaults */
+    TEST_ASSERT_TRUE(camera_controller_step_animation(&cam, CAM_RESET_DURATION_SEC));
+    TEST_ASSERT_FALSE(cam.resetting);
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, def.yaw_rad, cam.yaw_rad);
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, def.pitch_rad, cam.pitch_rad);
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, def.distance, cam.distance);
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, def.target.x, cam.target.x);
+
+    /* Manual orbit cancels smooth reset cleanly */
+    camera_controller_orbit(&cam, 0.5f, 0.0f, 0.0f);
+    camera_controller_begin_smooth_reset(&cam);
+    TEST_ASSERT_TRUE(cam.resetting);
+    camera_controller_orbit(&cam, 0.1f, 0.0f, 0.0f);
+    TEST_ASSERT_FALSE(cam.resetting);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_reset_and_top_down);
     RUN_TEST(test_orbit_pan_and_clamping);
+    RUN_TEST(test_smooth_reset_and_cancellation);
     return UNITY_END();
 }

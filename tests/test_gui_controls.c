@@ -157,11 +157,68 @@ static void test_transport_actions_and_telemetry(void) {
     quantum_sim_destroy(&sim);
 }
 
+static void test_every_gui_input_validation_path(void) {
+    QuantumSim sim = quantum_sim_create(999ULL);
+    GuiControlsState state = gui_controls_create(&sim);
+    SimParams good = sim.params;
+
+    /* Small / zero screen height clamps panel bounds without collapsing to invalid rect */
+    Rectangle tiny_open = gui_controls_panel_bounds(80, false);
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, 140.0f, tiny_open.height);
+    gui_controls_draw(&state, &sim, NULL, 0, 760);
+    gui_controls_draw(&state, &sim, NULL, 1280, -10);
+
+    /* Validate every slider/enum GUI field rejects invalid edits cleanly */
+    state.draft_params = good;
+    state.draft_params.wavelength_nm = 50.0f;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_WAVELENGTH_RANGE, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.slit_width_um = -INFINITY;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_NON_FINITE, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.slit_separation_um = 5000.0f;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_SLIT_SEPARATION_RANGE, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.screen_distance_m = 0.05f;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_SCREEN_DISTANCE_RANGE, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.emission_rate = 10000.0f;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_EMISSION_RATE_RANGE, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.slit_mode = (WaveSlitMode)77;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_SLIT_MODE_INVALID, state.last_status.code);
+
+    state.draft_params = good;
+    state.draft_params.display_mode = (SimDisplayMode)-2;
+    TEST_ASSERT_FALSE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_DISPLAY_MODE_INVALID, state.last_status.code);
+
+    /* Active simulation remains completely uncorrupted */
+    TEST_ASSERT_FLOAT_WITHIN(1e-5f, good.wavelength_nm, sim.params.wavelength_nm);
+    TEST_ASSERT_EQUAL_INT(good.slit_mode, sim.params.slit_mode);
+    TEST_ASSERT_TRUE(gui_controls_sanitize_draft(&state, &sim));
+    TEST_ASSERT_TRUE(state.last_status.valid);
+
+    quantum_sim_destroy(&sim);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_sync_and_panel_bounds);
     RUN_TEST(test_apply_draft_valid_and_invalid);
     RUN_TEST(test_presets_and_labels);
     RUN_TEST(test_transport_actions_and_telemetry);
+    RUN_TEST(test_every_gui_input_validation_path);
     return UNITY_END();
 }

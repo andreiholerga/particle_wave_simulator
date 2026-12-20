@@ -107,6 +107,13 @@ static float compute_slit_width_world(const QuantumSim *sim) {
     return 0.12f + t_w * 0.36f;
 }
 
+float renderer_3d_slit_width_world(const QuantumSim *sim) {
+    if (!quantum_sim_is_valid(sim)) {
+        return 0.0f;
+    }
+    return compute_slit_width_world(sim);
+}
+
 float renderer_3d_slit_half_sep_world(const QuantumSim *sim) {
     if (!quantum_sim_is_valid(sim) || sim->params.slit_mode == WAVE_MODE_SINGLE_SLIT) {
         return 0.0f;
@@ -118,6 +125,43 @@ float renderer_3d_slit_half_sep_world(const QuantumSim *sim) {
     float max_sep = 2.1f;
     float slit_sep = min_sep + t_sep * (max_sep - min_sep);
     return 0.5f * slit_sep;
+}
+
+bool renderer_3d_quantum_eraser_reference(const QuantumSim *sim,
+                                          float *out_coherent,
+                                          float *out_incoherent,
+                                          size_t len) {
+    if (!quantum_sim_is_valid(sim) ||
+        out_coherent == NULL ||
+        out_incoherent == NULL ||
+        len != QUANTUM_SIM_PROFILE_BINS) {
+        return false;
+    }
+
+    float lambda_m = sim->params.wavelength_nm * 1e-9f;
+    float width_m = sim->params.slit_width_um * 1e-6f;
+    float sep_m = sim->params.slit_separation_um * 1e-6f;
+    float half_w = sim->config.screen_half_width_m;
+
+    bool ok_coh = wave_sample_fraunhofer_profile(out_coherent,
+                                                 len,
+                                                 -half_w,
+                                                 half_w,
+                                                 lambda_m,
+                                                 width_m,
+                                                 sep_m,
+                                                 sim->params.screen_distance_m,
+                                                 WAVE_MODE_DOUBLE_SLIT);
+    bool ok_inc = wave_sample_fraunhofer_profile(out_incoherent,
+                                                 len,
+                                                 -half_w,
+                                                 half_w,
+                                                 lambda_m,
+                                                 width_m,
+                                                 sep_m,
+                                                 sim->params.screen_distance_m,
+                                                 WAVE_MODE_WHICH_WAY);
+    return ok_coh && ok_inc;
 }
 
 void renderer_3d_draw_bench(const QuantumSim *sim) {
@@ -158,6 +202,19 @@ void renderer_3d_draw_bench(const QuantumSim *sim) {
     float rail_mid_x = 0.5f * ((RENDERER_GUN_X - 0.4f) + (screen_x + 0.4f));
     DrawCube((Vector3){rail_mid_x, 0.08f, -0.35f}, rail_len, 0.07f, 0.07f, (Color){145, 155, 170, 255});
     DrawCube((Vector3){rail_mid_x, 0.08f, 0.35f}, rail_len, 0.07f, 0.07f, (Color){145, 155, 170, 255});
+
+    /* Front optical distance ruler L between barrier and detector screen */
+    float axis_z = RENDERER_BENCH_HALF_Z - 0.12f;
+    Color axis_col = (Color){112, 198, 255, 220};
+    DrawLine3D((Vector3){RENDERER_BARRIER_X, 0.03f, axis_z},
+               (Vector3){screen_x, 0.03f, axis_z},
+               axis_col);
+    DrawLine3D((Vector3){RENDERER_BARRIER_X, 0.03f, axis_z - 0.12f},
+               (Vector3){RENDERER_BARRIER_X, 0.03f, axis_z + 0.12f},
+               axis_col);
+    DrawLine3D((Vector3){screen_x, 0.03f, axis_z - 0.12f},
+               (Vector3){screen_x, 0.03f, axis_z + 0.12f},
+               axis_col);
 
     /* Bench corner leveling feet */
     Color foot_col = (Color){20, 23, 28, 255};
@@ -236,6 +293,38 @@ static void draw_barrier_panel(float z_start, float z_end, float wall_h, Color c
                   (Color){120, 134, 154, 255});
 }
 
+static void draw_slit_caliper_indicator(float z_center, float slit_w, float half_sep, bool double_slit) {
+    float top_y = 2.38f;
+    Color width_col = (Color){88, 228, 255, 240};
+    float half_w = 0.5f * slit_w;
+
+    /* Slit width (a) caliper across active slit aperture */
+    DrawLine3D((Vector3){RENDERER_BARRIER_X, top_y, z_center - half_w},
+               (Vector3){RENDERER_BARRIER_X, top_y, z_center + half_w},
+               width_col);
+    DrawLine3D((Vector3){RENDERER_BARRIER_X, top_y - 0.07f, z_center - half_w},
+               (Vector3){RENDERER_BARRIER_X, top_y + 0.07f, z_center - half_w},
+               width_col);
+    DrawLine3D((Vector3){RENDERER_BARRIER_X, top_y - 0.07f, z_center + half_w},
+               (Vector3){RENDERER_BARRIER_X, top_y + 0.07f, z_center + half_w},
+               width_col);
+
+    if (double_slit) {
+        /* Slit separation (d) caliper spanning center-to-center across both slits */
+        float sep_y = top_y + 0.14f;
+        Color sep_col = (Color){255, 210, 96, 230};
+        DrawLine3D((Vector3){RENDERER_BARRIER_X, sep_y, -half_sep},
+                   (Vector3){RENDERER_BARRIER_X, sep_y, half_sep},
+                   sep_col);
+        DrawLine3D((Vector3){RENDERER_BARRIER_X, top_y + 0.02f, -half_sep},
+                   (Vector3){RENDERER_BARRIER_X, sep_y + 0.05f, -half_sep},
+                   sep_col);
+        DrawLine3D((Vector3){RENDERER_BARRIER_X, top_y + 0.02f, half_sep},
+                   (Vector3){RENDERER_BARRIER_X, sep_y + 0.05f, half_sep},
+                   sep_col);
+    }
+}
+
 void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
     if (!quantum_sim_is_valid(sim)) {
         return;
@@ -254,6 +343,7 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
         float half_w = 0.5f * slit_w;
         draw_barrier_panel(-max_z, -half_w, wall_h, wall_col);
         draw_barrier_panel(half_w, max_z, wall_h, wall_col);
+        draw_slit_caliper_indicator(0.0f, slit_w, 0.0f, false);
         return;
     }
 
@@ -265,6 +355,7 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
     draw_barrier_panel(-max_z, c1 - half_w, wall_h, wall_col);
     draw_barrier_panel(c1 + half_w, c2 - half_w, wall_h, wall_col);
     draw_barrier_panel(c2 + half_w, max_z, wall_h, wall_col);
+    draw_slit_caliper_indicator(c2, slit_w, half_sep, true);
 
     if (sim->params.slit_mode == WAVE_MODE_WHICH_WAY) {
         /* Draw active quantum which-way sensor rings flanking both slits */
@@ -533,6 +624,31 @@ static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, in
         }
     }
 
+    /* Quantum eraser comparison overlay (dashed reference curve) */
+    float coherent_ref[QUANTUM_SIM_PROFILE_BINS];
+    float incoherent_ref[QUANTUM_SIM_PROFILE_BINS];
+    bool has_ref = renderer_3d_quantum_eraser_reference(
+        sim, coherent_ref, incoherent_ref, QUANTUM_SIM_PROFILE_BINS);
+    if (has_ref && sim->params.slit_mode != WAVE_MODE_SINGLE_SLIT) {
+        const float *ref_curve = (sim->params.slit_mode == WAVE_MODE_WHICH_WAY)
+            ? coherent_ref
+            : incoherent_ref;
+        Color ref_col = (sim->params.slit_mode == WAVE_MODE_WHICH_WAY)
+            ? (Color){92, 235, 255, 230}
+            : (Color){140, 175, 225, 195};
+        for (size_t i = 0; i + 1 < QUANTUM_SIM_PROFILE_BINS; i += 2) {
+            Vector2 p0 = {
+                (float)plot_x + ((float)i + 0.5f) * bin_w,
+                (float)(plot_y + plot_h - 2) - ref_curve[i] * (float)(plot_h - 6)
+            };
+            Vector2 p1 = {
+                (float)plot_x + ((float)(i + 1) + 0.5f) * bin_w,
+                (float)(plot_y + plot_h - 2) - ref_curve[i + 1] * (float)(plot_h - 6)
+            };
+            DrawLineEx(p0, p1, 1.8f, ref_col);
+        }
+    }
+
     Color curve_col = (Color){255, 210, 90, 245};
     for (size_t i = 0; i + 1 < QUANTUM_SIM_PROFILE_BINS; ++i) {
         Vector2 p0 = {
@@ -548,12 +664,49 @@ static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, in
 
     /* Compact legend */
     DrawRectangle(plot_x, box_y + box_h - 20, 10, 10, bar_col);
-    DrawText("Simulated Hits", plot_x + 14, box_y + box_h - 21, 11, (Color){188, 212, 232, 255});
-    DrawLineEx((Vector2){(float)(plot_x + 135), (float)(box_y + box_h - 15)},
-               (Vector2){(float)(plot_x + 151), (float)(box_y + box_h - 15)},
+    DrawText("Hits", plot_x + 14, box_y + box_h - 21, 11, (Color){188, 212, 232, 255});
+    DrawLineEx((Vector2){(float)(plot_x + 56), (float)(box_y + box_h - 15)},
+               (Vector2){(float)(plot_x + 72), (float)(box_y + box_h - 15)},
                2.0f,
                curve_col);
-    DrawText("Analytical I(y)", plot_x + 156, box_y + box_h - 21, 11, (Color){255, 224, 140, 255});
+    DrawText("I(y)", plot_x + 76, box_y + box_h - 21, 11, (Color){255, 224, 140, 255});
+    if (sim->params.slit_mode != WAVE_MODE_SINGLE_SLIT) {
+        Color leg_col = (sim->params.slit_mode == WAVE_MODE_WHICH_WAY)
+            ? (Color){92, 235, 255, 240}
+            : (Color){140, 175, 225, 220};
+        const char *leg_text = (sim->params.slit_mode == WAVE_MODE_WHICH_WAY)
+            ? "Eraser Coherent Ref"
+            : "Which-Way Baseline";
+        DrawLineEx((Vector2){(float)(plot_x + 118), (float)(box_y + box_h - 15)},
+                   (Vector2){(float)(plot_x + 134), (float)(box_y + box_h - 15)},
+                   2.0f,
+                   leg_col);
+        DrawText(leg_text, plot_x + 139, box_y + box_h - 21, 11, leg_col);
+    }
+}
+
+static void draw_world_axis_label(const LabCameraController *cam,
+                                  Vector3 world_pos,
+                                  const char *label,
+                                  Color accent,
+                                  int screen_w,
+                                  int screen_h) {
+    Vector2 pt = GetWorldToScreen(world_pos, cam->camera);
+    int tw = MeasureText(label, 11);
+    int px = (int)pt.x - tw / 2;
+    int py = (int)pt.y - 10;
+
+    /* Skip labels that would collide with the left control panel or bottom-right HUD */
+    if (px < 330 || px + tw > screen_w - 14 || py < 12 || py > screen_h - 24) {
+        return;
+    }
+    if (px + tw > screen_w - 384 && py > screen_h - 190) {
+        return;
+    }
+
+    DrawRectangle(px - 5, py - 2, tw + 10, 16, (Color){12, 18, 28, 200});
+    DrawRectangleLines(px - 5, py - 2, tw + 10, 16, accent);
+    DrawText(label, px, py, 11, accent);
 }
 
 void renderer_3d_draw_overlay(const QuantumSim *sim,
@@ -570,6 +723,51 @@ void renderer_3d_draw_overlay(const QuantumSim *sim,
     DrawRectangle(16, 44, 248, 28, (Color){18, 24, 34, 200});
     DrawRectangleLines(16, 44, 248, 28, (Color){72, 130, 180, 220});
     DrawText(view_label, 24, 51, 14, (Color){210, 232, 255, 255});
+
+    float sx = renderer_3d_screen_x(sim);
+    char slit_lbl[48];
+    char dist_lbl[48];
+    if (sim->params.slit_mode == WAVE_MODE_SINGLE_SLIT) {
+        snprintf(slit_lbl, sizeof(slit_lbl), "Slit a=%.0fum", sim->params.slit_width_um);
+    } else {
+        snprintf(slit_lbl,
+                 sizeof(slit_lbl),
+                 "Slits a=%.0f d=%.0fum",
+                 sim->params.slit_width_um,
+                 sim->params.slit_separation_um);
+    }
+    snprintf(dist_lbl, sizeof(dist_lbl), "L = %.2fm", sim->params.screen_distance_m);
+
+    draw_world_axis_label(cam,
+                          (Vector3){RENDERER_GUN_X - 0.3f, RENDERER_BEAM_Y + 0.58f, 0.0f},
+                          "Beam Source (+x)",
+                          (Color){175, 215, 250, 240},
+                          screen_w,
+                          screen_h);
+    draw_world_axis_label(cam,
+                          (Vector3){RENDERER_BARRIER_X, 2.68f, 0.0f},
+                          slit_lbl,
+                          (Color){96, 228, 255, 245},
+                          screen_w,
+                          screen_h);
+    draw_world_axis_label(cam,
+                          (Vector3){0.5f * sx, 0.16f, RENDERER_BENCH_HALF_Z - 0.05f},
+                          dist_lbl,
+                          (Color){132, 205, 255, 235},
+                          screen_w,
+                          screen_h);
+    draw_world_axis_label(cam,
+                          (Vector3){sx, 2.48f, -RENDERER_SCREEN_HALF_Z + 0.15f},
+                          "-y",
+                          (Color){220, 228, 242, 235},
+                          screen_w,
+                          screen_h);
+    draw_world_axis_label(cam,
+                          (Vector3){sx, 2.48f, RENDERER_SCREEN_HALF_Z - 0.15f},
+                          "+y Detector",
+                          (Color){220, 228, 242, 235},
+                          screen_w,
+                          screen_h);
 
     draw_intensity_histogram_hud(sim, screen_w, screen_h);
 }

@@ -62,6 +62,12 @@ LabCameraController camera_controller_create(void) {
     ctrl.pitch_rad = CAM_DEFAULT_PITCH;
     ctrl.distance = CAM_DEFAULT_DISTANCE;
     ctrl.top_down_mode = false;
+    ctrl.resetting = false;
+    ctrl.reset_elapsed = 0.0f;
+    ctrl.reset_start_target = ctrl.target;
+    ctrl.reset_start_yaw = ctrl.yaw_rad;
+    ctrl.reset_start_pitch = ctrl.pitch_rad;
+    ctrl.reset_start_distance = ctrl.distance;
     sync_raylib_camera(&ctrl);
     return ctrl;
 }
@@ -73,10 +79,54 @@ void camera_controller_reset(LabCameraController *ctrl) {
     *ctrl = camera_controller_create();
 }
 
+void camera_controller_begin_smooth_reset(LabCameraController *ctrl) {
+    if (ctrl == NULL) {
+        return;
+    }
+    if (ctrl->top_down_mode) {
+        /* Start overhead angle smoothly from near-vertical pitch so 3D glide stays continuous */
+        ctrl->pitch_rad = 1.42f;
+        ctrl->top_down_mode = false;
+    }
+    ctrl->resetting = true;
+    ctrl->reset_elapsed = 0.0f;
+    ctrl->reset_start_target = ctrl->target;
+    ctrl->reset_start_yaw = ctrl->yaw_rad;
+    ctrl->reset_start_pitch = ctrl->pitch_rad;
+    ctrl->reset_start_distance = ctrl->distance;
+    sync_raylib_camera(ctrl);
+}
+
+bool camera_controller_step_animation(LabCameraController *ctrl, float dt) {
+    if (ctrl == NULL || !ctrl->resetting || !validation_is_finite(dt) || dt <= 0.0f) {
+        return false;
+    }
+
+    ctrl->reset_elapsed += dt;
+    float u = ctrl->reset_elapsed / CAM_RESET_DURATION_SEC;
+    if (u >= 1.0f) {
+        camera_controller_reset(ctrl);
+        return true;
+    }
+
+    float inv = 1.0f - u;
+    float ease = 1.0f - inv * inv * inv;
+    LabCameraController goal = camera_controller_create();
+    ctrl->target.x = ctrl->reset_start_target.x + (goal.target.x - ctrl->reset_start_target.x) * ease;
+    ctrl->target.y = ctrl->reset_start_target.y + (goal.target.y - ctrl->reset_start_target.y) * ease;
+    ctrl->target.z = ctrl->reset_start_target.z + (goal.target.z - ctrl->reset_start_target.z) * ease;
+    ctrl->yaw_rad = ctrl->reset_start_yaw + (goal.yaw_rad - ctrl->reset_start_yaw) * ease;
+    ctrl->pitch_rad = ctrl->reset_start_pitch + (goal.pitch_rad - ctrl->reset_start_pitch) * ease;
+    ctrl->distance = ctrl->reset_start_distance + (goal.distance - ctrl->reset_start_distance) * ease;
+    sync_raylib_camera(ctrl);
+    return true;
+}
+
 void camera_controller_set_top_down(LabCameraController *ctrl, bool top_down) {
     if (ctrl == NULL) {
         return;
     }
+    ctrl->resetting = false;
     ctrl->top_down_mode = top_down;
     sync_raylib_camera(ctrl);
 }
@@ -87,6 +137,11 @@ void camera_controller_orbit(LabCameraController *ctrl,
                              float delta_zoom) {
     if (ctrl == NULL) {
         return;
+    }
+    if ((validation_is_finite(delta_yaw) && delta_yaw != 0.0f) ||
+        (validation_is_finite(delta_pitch) && delta_pitch != 0.0f) ||
+        (validation_is_finite(delta_zoom) && delta_zoom != 0.0f)) {
+        ctrl->resetting = false;
     }
     if (!ctrl->top_down_mode) {
         if (validation_is_finite(delta_yaw)) {
@@ -106,6 +161,10 @@ void camera_controller_orbit(LabCameraController *ctrl,
 void camera_controller_pan(LabCameraController *ctrl, float delta_x, float delta_z) {
     if (ctrl == NULL) {
         return;
+    }
+    if ((validation_is_finite(delta_x) && delta_x != 0.0f) ||
+        (validation_is_finite(delta_z) && delta_z != 0.0f)) {
+        ctrl->resetting = false;
     }
     if (validation_is_finite(delta_x)) {
         ctrl->target.x = clamp_f(ctrl->target.x + delta_x, -6.0f, 8.0f);
@@ -146,9 +205,11 @@ void camera_controller_update_input(LabCameraController *ctrl, float dt) {
     }
 
     if (IsKeyPressed(KEY_C)) {
-        camera_controller_reset(ctrl);
+        camera_controller_begin_smooth_reset(ctrl);
     }
     if (IsKeyPressed(KEY_V)) {
         camera_controller_set_top_down(ctrl, !ctrl->top_down_mode);
     }
+
+    camera_controller_step_animation(ctrl, dt);
 }

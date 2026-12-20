@@ -97,11 +97,59 @@ static void test_screen_y_and_slit_mapping(void) {
     quantum_sim_destroy(&sim);
 }
 
+static void test_slit_width_and_quantum_eraser_overlay(void) {
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, renderer_3d_slit_width_world(NULL));
+    float coh[QUANTUM_SIM_PROFILE_BINS];
+    float inc[QUANTUM_SIM_PROFILE_BINS];
+    TEST_ASSERT_FALSE(renderer_3d_quantum_eraser_reference(NULL, coh, inc, QUANTUM_SIM_PROFILE_BINS));
+
+    QuantumSim sim = quantum_sim_create(321ULL);
+    TEST_ASSERT_TRUE(quantum_sim_is_valid(&sim));
+
+    float narrow_w = renderer_3d_slit_width_world(&sim);
+    SimParams wide = sim.params;
+    wide.slit_width_um = 120.0f;
+    wide.slit_separation_um = 300.0f;
+    wide.slit_mode = WAVE_MODE_WHICH_WAY;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &wide).valid);
+    float wide_w = renderer_3d_slit_width_world(&sim);
+    TEST_ASSERT_TRUE(wide_w > narrow_w);
+
+    /* Use thin slits for crisp central double-slit fringes vs broad incoherent envelope */
+    wide.slit_width_um = 20.0f;
+    wide.slit_separation_um = 150.0f;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &wide).valid);
+
+    /* Quantum eraser comparison produces coherent interference fringes and collapsed envelope */
+    TEST_ASSERT_FALSE(renderer_3d_quantum_eraser_reference(&sim, NULL, inc, QUANTUM_SIM_PROFILE_BINS));
+    TEST_ASSERT_FALSE(renderer_3d_quantum_eraser_reference(&sim, coh, NULL, QUANTUM_SIM_PROFILE_BINS));
+    TEST_ASSERT_FALSE(renderer_3d_quantum_eraser_reference(&sim, coh, inc, 16U));
+    TEST_ASSERT_TRUE(renderer_3d_quantum_eraser_reference(&sim, coh, inc, QUANTUM_SIM_PROFILE_BINS));
+
+    float min_coh_near_center = 1.0f;
+    float min_inc_near_center = 1.0f;
+    size_t mid = QUANTUM_SIM_PROFILE_BINS / 2U;
+    for (size_t i = mid - 16U; i <= mid + 16U; ++i) {
+        if (coh[i] < min_coh_near_center) {
+            min_coh_near_center = coh[i];
+        }
+        if (inc[i] < min_inc_near_center) {
+            min_inc_near_center = inc[i];
+        }
+    }
+    /* Coherent interference plunges cleanly at dark fringes while incoherent sum stays broad */
+    TEST_ASSERT_TRUE(min_coh_near_center < 0.15f);
+    TEST_ASSERT_TRUE(min_inc_near_center > min_coh_near_center + 0.30f);
+
+    quantum_sim_destroy(&sim);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_renderer_screen_x_mapping);
     RUN_TEST(test_wavelength_color_spectrum);
     RUN_TEST(test_intensity_color_map);
     RUN_TEST(test_screen_y_and_slit_mapping);
+    RUN_TEST(test_slit_width_and_quantum_eraser_overlay);
     return UNITY_END();
 }

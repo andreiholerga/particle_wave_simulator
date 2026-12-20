@@ -52,11 +52,32 @@ float renderer_3d_screen_x(const QuantumSim *sim);
 float renderer_3d_map_screen_y(const QuantumSim *sim, float screen_y_m);
 
 /**
+ * @brief Returns the 3D world aperture width of each slit opening along Z.
+ * @param sim Pointer to QuantumSim.
+ * @return Slit opening width in world units (0.0f if sim is NULL or invalid).
+ */
+float renderer_3d_slit_width_world(const QuantumSim *sim);
+
+/**
  * @brief Returns the 3D world half-separation between double-slit apertures along Z.
  * @param sim Pointer to QuantumSim.
  * @return Half-separation in world units (0.0f for single-slit or invalid sim).
  */
 float renderer_3d_slit_half_sep_world(const QuantumSim *sim);
+
+/**
+ * @brief Evaluates coherent double-slit and incoherent which-way comparison profiles
+ *        for the quantum eraser HUD overlay.
+ * @param sim Pointer to a valid QuantumSim.
+ * @param out_coherent Destination buffer of length QUANTUM_SIM_PROFILE_BINS for coherent I(y).
+ * @param out_incoherent Destination buffer of length QUANTUM_SIM_PROFILE_BINS for collapsed I(y).
+ * @param len Length of both output arrays (must equal QUANTUM_SIM_PROFILE_BINS).
+ * @return true if profiles were computed cleanly, false on invalid inputs or length mismatch.
+ */
+bool renderer_3d_quantum_eraser_reference(const QuantumSim *sim,
+                                          float *out_coherent,
+                                          float *out_incoherent,
+                                          size_t len);
 
 /**
  * @brief Draws the optical breadboard bench, twin rails, and coordinate grid lines.
