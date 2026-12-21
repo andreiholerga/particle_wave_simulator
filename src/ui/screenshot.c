@@ -215,9 +215,15 @@ int ui_screenshot_run_batch(const char *out_dir, int width, int height) {
     QuantumSim sim = quantum_sim_create(20261225ULL);
     LabCameraController cam = camera_controller_create();
     GuiControlsState gui = gui_controls_create(&sim);
+    RenderTexture2D rt = LoadRenderTexture(width, height);
+
+    /* Warm up Cocoa/OpenGL swap chain so hidden window textures render cleanly on frame 0 */
+    BeginDrawing();
+    ClearBackground((Color){14, 18, 26, 255});
+    EndDrawing();
 
     int saved = 0;
-    if (quantum_sim_is_valid(&sim)) {
+    if (quantum_sim_is_valid(&sim) && rt.id > 0U) {
         for (int i = 0; i < (int)UI_CAPTURE_STATE_COUNT; ++i) {
             char path[512];
             UiCaptureStateId id = (UiCaptureStateId)i;
@@ -228,14 +234,15 @@ int ui_screenshot_run_batch(const char *out_dir, int width, int height) {
                 continue;
             }
 
-            BeginDrawing();
+            BeginTextureMode(rt);
             ClearBackground((Color){14, 18, 26, 255});
             renderer_3d_draw_scene(&sim, &cam);
             renderer_3d_draw_overlay(&sim, &cam, width, height);
             gui_controls_draw(&gui, &sim, &cam, width, height);
-            EndDrawing();
+            EndTextureMode();
 
-            Image img = LoadImageFromScreen();
+            Image img = LoadImageFromTexture(rt.texture);
+            ImageFlipVertical(&img);
             if (img.data != NULL && ExportImage(img, path)) {
                 ++saved;
             }
@@ -243,6 +250,9 @@ int ui_screenshot_run_batch(const char *out_dir, int width, int height) {
         }
     }
 
+    if (rt.id > 0U) {
+        UnloadRenderTexture(rt);
+    }
     quantum_sim_destroy(&sim);
     CloseWindow();
     return saved;

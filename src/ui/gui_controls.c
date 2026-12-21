@@ -387,7 +387,25 @@ static void draw_validation_banner(GuiControlsState *state,
     DrawRectangle((int)x, (int)y, (int)w, 54, (Color){78, 20, 28, 235});
     DrawRectangleLines((int)x, (int)y, (int)w, 54, (Color){240, 88, 96, 255});
     DrawText("INVALID PARAMETER:", (int)x + 8, (int)y + 6, 11, (Color){255, 170, 175, 255});
-    DrawText(state->last_status.message, (int)x + 8, (int)y + 21, 10, (Color){255, 230, 230, 255});
+
+    const char *msg = state->last_status.message;
+    size_t msg_len = strlen(msg);
+    if (msg_len <= 40U) {
+        DrawText(msg, (int)x + 8, (int)y + 24, 10, (Color){255, 230, 230, 255});
+    } else {
+        size_t split = 40U;
+        while (split > 16U && msg[split] != ' ') {
+            --split;
+        }
+        char line1[64];
+        size_t copy_len = (split < sizeof(line1) - 1U) ? split : (sizeof(line1) - 1U);
+        memcpy(line1, msg, copy_len);
+        line1[copy_len] = '\0';
+        const char *line2 = (msg[split] == ' ') ? (msg + split + 1U) : (msg + split);
+        DrawText(line1, (int)x + 8, (int)y + 22, 10, (Color){255, 230, 230, 255});
+        DrawText(line2, (int)x + 8, (int)y + 36, 10, (Color){255, 230, 230, 255});
+    }
+
     if (GuiButton((Rectangle){x + w - 54.0f, y + 4.0f, 48.0f, 18.0f}, "Clamp")) {
         gui_controls_sanitize_draft(state, sim);
     }
