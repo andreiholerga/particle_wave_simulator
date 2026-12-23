@@ -76,7 +76,7 @@ bool ui_screenshot_prepare_state(UiCaptureStateId state_id,
     switch (state_id) {
         case UI_CAPTURE_3D_WAVE:
             gui_controls_apply_preset(gui, sim, 0);
-            return advance_sim_ticks(sim, 90, 0.02f);
+            return advance_sim_ticks(sim, 110, 0.02f);
 
         case UI_CAPTURE_PARTICLE_HITS: {
             gui_controls_apply_preset(gui, sim, 0);
@@ -96,11 +96,11 @@ bool ui_screenshot_prepare_state(UiCaptureStateId state_id,
         case UI_CAPTURE_HEATMAP_2D:
             gui_controls_apply_preset(gui, sim, 3);
             camera_controller_set_top_down(cam, true);
-            return advance_sim_ticks(sim, 120, 0.02f);
+            return advance_sim_ticks(sim, 110, 0.02f);
 
         case UI_CAPTURE_VALIDATION_BANNER:
             gui_controls_apply_preset(gui, sim, 0);
-            advance_sim_ticks(sim, 40, 0.02f);
+            advance_sim_ticks(sim, 95, 0.02f);
             gui->draft_params.slit_width_um = 120.0f;
             gui->draft_params.slit_separation_um = 80.0f;
             gui->active_preset = -1;

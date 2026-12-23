@@ -123,12 +123,16 @@ static void test_transport_actions_and_telemetry(void) {
     TEST_ASSERT_TRUE(gui_controls_execute_action(&state, &sim, GUI_ACTION_STEP_ONCE, 0.02f));
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.02f, sim.elapsed_time);
 
-    /* Step multiple ticks so active particles & hits appear in telemetry */
+    /* Step multiple ticks in Particle mode so active particles & hits appear in telemetry */
+    state.draft_params.display_mode = SIM_MODE_PARTICLE;
+    TEST_ASSERT_TRUE(gui_controls_apply_draft(&state, &sim));
+    TEST_ASSERT_TRUE(gui_controls_execute_action(&state, &sim, GUI_ACTION_TOGGLE_PAUSE, 1.0f / 60.0f));
     for (int i = 0; i < 60; ++i) {
         TEST_ASSERT_TRUE(gui_controls_execute_action(&state, &sim, GUI_ACTION_STEP_ONCE, 0.05f));
     }
     GuiTelemetry tel1 = gui_controls_collect_telemetry(NULL, &sim);
     TEST_ASSERT_TRUE(tel1.paused);
+    TEST_ASSERT_EQUAL_INT(SIM_MODE_PARTICLE, tel1.display_mode);
     TEST_ASSERT_TRUE(tel1.total_hits > 0U || tel1.active_particles > 0U);
     TEST_ASSERT_TRUE(tel1.elapsed_time > 2.5f);
 

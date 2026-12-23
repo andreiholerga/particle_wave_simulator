@@ -106,6 +106,7 @@ static void test_create_destroy_and_config_validation(void) {
     TEST_ASSERT_FALSE(quantum_sim_step_once(NULL, 0.016f));
     float buf[QUANTUM_SIM_PROFILE_BINS];
     TEST_ASSERT_FALSE(quantum_sim_get_analytical_profile(NULL, buf, QUANTUM_SIM_PROFILE_BINS));
+    TEST_ASSERT_FALSE(quantum_sim_get_wave_screen_profile(NULL, buf, QUANTUM_SIM_PROFILE_BINS));
     TEST_ASSERT_FALSE(quantum_sim_get_histogram(NULL, buf, QUANTUM_SIM_PROFILE_BINS));
     TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, quantum_sim_fringe_spacing_m(NULL));
     TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, quantum_sim_fringe_contrast(NULL));
@@ -125,19 +126,44 @@ static void test_parameter_updates_and_pause_stepping(void) {
     TEST_ASSERT_FALSE(sim.last_validation.valid);
     TEST_ASSERT_FLOAT_WITHIN(1e-4f, 550.0f, sim.params.wavelength_nm);
 
-    /* Display-only change preserves accumulated state */
+    /* Default Wave mode advances PDE + screen exposure and never spawns particles */
+    for (int i = 0; i < 60; ++i) {
+        TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
+    }
+    TEST_ASSERT_EQUAL_UINT64(0U, (uint64_t)quantum_sim_total_hits(&sim));
+    TEST_ASSERT_EQUAL_UINT64(0U, (uint64_t)quantum_sim_active_particle_count(&sim));
+    TEST_ASSERT_TRUE(sim.wave_screen_exposure > 0.0f);
+    /* Exercise substep clamping for very small and very large dt in Wave mode */
+    TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.0001f));
+    TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.5f));
+
+    /* Switch to Particle mode (mutually exclusive) resets state and accumulates hits */
+    SimParams part_mode = sim.params;
+    part_mode.display_mode = SIM_MODE_PARTICLE;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &part_mode).valid);
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, sim.wave_screen_exposure);
+    size_t pde_steps_before = sim.pde.step_count;
     for (int i = 0; i < 30; ++i) {
         TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
     }
     size_t hits_before = quantum_sim_total_hits(&sim);
     TEST_ASSERT_TRUE(hits_before > 0);
+    /* Particle mode never steps the wave PDE */
+    TEST_ASSERT_EQUAL_UINT64((uint64_t)pde_steps_before, (uint64_t)sim.pde.step_count);
 
+    /* Emission-rate-only update preserves accumulated particle hits */
+    SimParams faster_part = sim.params;
+    faster_part.emission_rate = 240.0f;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &faster_part).valid);
+    TEST_ASSERT_EQUAL_UINT64((uint64_t)hits_before, (uint64_t)quantum_sim_total_hits(&sim));
+
+    /* Switching back to Wave mode resets accumulated particle hits */
     SimParams wave_only = sim.params;
     wave_only.display_mode = SIM_MODE_WAVE;
     TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &wave_only).valid);
-    TEST_ASSERT_EQUAL_UINT64((uint64_t)hits_before, (uint64_t)quantum_sim_total_hits(&sim));
+    TEST_ASSERT_EQUAL_UINT64(0U, (uint64_t)quantum_sim_total_hits(&sim));
     TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
-    TEST_ASSERT_EQUAL_UINT64((uint64_t)hits_before, (uint64_t)quantum_sim_total_hits(&sim));
+    TEST_ASSERT_EQUAL_UINT64(0U, (uint64_t)quantum_sim_total_hits(&sim));
 
     /* Pause / single-step / resume */
     quantum_sim_set_paused(&sim, true);
@@ -159,6 +185,9 @@ static void test_parameter_updates_and_pause_stepping(void) {
     TEST_ASSERT_TRUE(quantum_sim_get_analytical_profile(&sim, profile, QUANTUM_SIM_PROFILE_BINS));
     TEST_ASSERT_FALSE(quantum_sim_get_analytical_profile(&sim, NULL, QUANTUM_SIM_PROFILE_BINS));
     TEST_ASSERT_FALSE(quantum_sim_get_analytical_profile(&sim, profile, 10));
+    TEST_ASSERT_TRUE(quantum_sim_get_wave_screen_profile(&sim, profile, QUANTUM_SIM_PROFILE_BINS));
+    TEST_ASSERT_FALSE(quantum_sim_get_wave_screen_profile(&sim, NULL, QUANTUM_SIM_PROFILE_BINS));
+    TEST_ASSERT_FALSE(quantum_sim_get_wave_screen_profile(&sim, profile, 10));
 
     float hist[QUANTUM_SIM_PROFILE_BINS];
     TEST_ASSERT_TRUE(quantum_sim_get_histogram(&sim, hist, QUANTUM_SIM_PROFILE_BINS));
@@ -200,14 +229,33 @@ static void test_double_slit_vs_which_way_collapse_and_reseeding(void) {
     QuantumSim sim = quantum_sim_create(20261220ULL);
     TEST_ASSERT_TRUE(quantum_sim_is_valid(&sim));
 
-    /* 1. Double-slit mode: high emission to exercise active particles + slot overflow + wave reseed */
+    /* 1. Double-slit Wave mode: wave reaches detector screen and triggers re-seeding */
+    SimParams wave_dbl = validation_default_params();
+    wave_dbl.display_mode = SIM_MODE_WAVE;
+    wave_dbl.slit_mode = WAVE_MODE_DOUBLE_SLIT;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &wave_dbl).valid);
+    for (int i = 0; i < 160; ++i) {
+        TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
+    }
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.0f, sim.wave_screen_exposure);
+    TEST_ASSERT_EQUAL_UINT64(0U, (uint64_t)quantum_sim_total_hits(&sim));
+
+    /* Which-way wave mode decoherence check */
+    SimParams wave_obs = wave_dbl;
+    wave_obs.slit_mode = WAVE_MODE_WHICH_WAY;
+    TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &wave_obs).valid);
+    for (int i = 0; i < 40; ++i) {
+        TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
+    }
+    TEST_ASSERT_TRUE(validation_is_finite(pde_solver_total_probability(&sim.pde)));
+
+    /* 2. Double-slit Particle mode: high emission builds bright/dark interference fringes */
     SimParams dbl = validation_default_params();
     dbl.emission_rate = 1500.0f;
-    dbl.display_mode = SIM_MODE_HYBRID;
+    dbl.display_mode = SIM_MODE_PARTICLE;
     dbl.slit_mode = WAVE_MODE_DOUBLE_SLIT;
     TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &dbl).valid);
 
-    /* Step enough ticks to emit > 2000 particles and let wave reach boundary & re-seed */
     for (int i = 0; i < 400; ++i) {
         TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.02f));
     }
@@ -216,7 +264,7 @@ static void test_double_slit_vs_which_way_collapse_and_reseeding(void) {
     float contrast_double = quantum_sim_fringe_contrast(&sim);
     TEST_ASSERT_TRUE(contrast_double > 0.65f);
 
-    /* 2. Which-way observer mode: interference fringes collapse */
+    /* 3. Which-way observer Particle mode: interference fringes collapse */
     SimParams obs = dbl;
     obs.slit_mode = WAVE_MODE_WHICH_WAY;
     TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &obs).valid);
@@ -228,7 +276,7 @@ static void test_double_slit_vs_which_way_collapse_and_reseeding(void) {
     TEST_ASSERT_TRUE(contrast_which_way < 0.35f);
     TEST_ASSERT_TRUE(contrast_double > contrast_which_way + 0.45f);
 
-    /* 3. Particle-only mode with extreme burst (triggers particle slot fast-forward) */
+    /* 4. Particle burst triggers active slot fast-forward cleanly */
     SimParams burst = dbl;
     burst.display_mode = SIM_MODE_PARTICLE;
     burst.emission_rate = 2000.0f;

@@ -14,8 +14,7 @@ var validation_8h =
     [ "SIM_MAX_EMISSION_RATE", "validation_8h.html#af0b8c2681679ea6fa108cd0bff687b7e", null ],
     [ "SimDisplayMode", "validation_8h.html#ac33318e69ff76617fbe95dd084a681cc", [
       [ "SIM_MODE_WAVE", "validation_8h.html#ac33318e69ff76617fbe95dd084a681ccad7cc99643105d374958f83d0ed599ff8", null ],
-      [ "SIM_MODE_PARTICLE", "validation_8h.html#ac33318e69ff76617fbe95dd084a681cca190f611745cf3fa3df363a30cf953f63", null ],
-      [ "SIM_MODE_HYBRID", "validation_8h.html#ac33318e69ff76617fbe95dd084a681cca1bc1f92d4704d7be16a1b1fb51ba6bcd", null ]
+      [ "SIM_MODE_PARTICLE", "validation_8h.html#ac33318e69ff76617fbe95dd084a681cca190f611745cf3fa3df363a30cf953f63", null ]
     ] ],
     [ "ValidationCode", "validation_8h.html#accf5768feddaafca241e21a76049e03f", [
       [ "VAL_OK", "validation_8h.html#accf5768feddaafca241e21a76049e03fae2aaf862b10fb17c3200832b60ca3a58", null ],

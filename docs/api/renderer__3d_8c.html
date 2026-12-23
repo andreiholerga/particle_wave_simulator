@@ -131,12 +131,18 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab43e56d691d2714378b869798e26f81e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a wavelength in nanometers to a representative visible/glow Color.  <br /></td></tr>
 <tr class="memitem:a00ff94ee8e643ecdfaedf5f02d29be61" id="r_a00ff94ee8e643ecdfaedf5f02d29be61"><td class="memItemLeft">Color&#160;</td><td class="memItemRight"><a class="el" href="#a00ff94ee8e643ecdfaedf5f02d29be61">renderer_3d_intensity_color</a> (float norm_intensity, Color base_tint, unsigned char alpha)</td></tr>
 <tr class="memdesc:a00ff94ee8e643ecdfaedf5f02d29be61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps normalized wave intensity in [0, 1] to a vivid heat-tinted Color.  <br /></td></tr>
+<tr class="memitem:aa82e295b4c035130b0b8ed989cf992e4" id="r_aa82e295b4c035130b0b8ed989cf992e4"><td class="memItemLeft">Color&#160;</td><td class="memItemRight"><a class="el" href="#aa82e295b4c035130b0b8ed989cf992e4">renderer_3d_screen_band_color</a> (float norm_intensity, Color base_tint)</td></tr>
+<tr class="memdesc:aa82e295b4c035130b0b8ed989cf992e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps normalized detector screen intensity in [0, 1] to a wide-dynamic-range phosphor glow color so dim side fringes and blazing central maxima stay visually distinct.  <br /></td></tr>
 <tr class="memitem:ab08fe13f04dfdada2e82985c6d6f45fc" id="r_ab08fe13f04dfdada2e82985c6d6f45fc"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ab08fe13f04dfdada2e82985c6d6f45fc">renderer_3d_screen_x</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
 <tr class="memdesc:ab08fe13f04dfdada2e82985c6d6f45fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes world-space X position of the detector screen from simulation screen_distance_m.  <br /></td></tr>
 <tr class="memitem:ac142e0d4ad8ad8caf15e3a82fe034365" id="r_ac142e0d4ad8ad8caf15e3a82fe034365"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ac142e0d4ad8ad8caf15e3a82fe034365">renderer_3d_map_screen_y</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim, float screen_y_m)</td></tr>
 <tr class="memdesc:ac142e0d4ad8ad8caf15e3a82fe034365"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps a physical detector screen y-coordinate in meters to 3D world Z.  <br /></td></tr>
+<tr class="memitem:ac18e3e5a14a423af55721870b96e89f9" id="r_ac18e3e5a14a423af55721870b96e89f9"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ac18e3e5a14a423af55721870b96e89f9">renderer_3d_slit_width_world</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
+<tr class="memdesc:ac18e3e5a14a423af55721870b96e89f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the 3D world aperture width of each slit opening along Z.  <br /></td></tr>
 <tr class="memitem:a184cf8325b6d904c31f322fba8197aff" id="r_a184cf8325b6d904c31f322fba8197aff"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a184cf8325b6d904c31f322fba8197aff">renderer_3d_slit_half_sep_world</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
 <tr class="memdesc:a184cf8325b6d904c31f322fba8197aff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the 3D world half-separation between double-slit apertures along Z.  <br /></td></tr>
+<tr class="memitem:aa34a8e0377abea32d3a29684c2a97dc1" id="r_aa34a8e0377abea32d3a29684c2a97dc1"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa34a8e0377abea32d3a29684c2a97dc1">renderer_3d_quantum_eraser_reference</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim, float *out_coherent, float *out_incoherent, size_t len)</td></tr>
+<tr class="memdesc:aa34a8e0377abea32d3a29684c2a97dc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates coherent double-slit and incoherent which-way comparison profiles for the quantum eraser HUD overlay.  <br /></td></tr>
 <tr class="memitem:a35605c5b04afafab18cda94eb6d20ab8" id="r_a35605c5b04afafab18cda94eb6d20ab8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a35605c5b04afafab18cda94eb6d20ab8">renderer_3d_draw_bench</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
 <tr class="memdesc:a35605c5b04afafab18cda94eb6d20ab8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws the optical breadboard bench, twin rails, and coordinate grid lines.  <br /></td></tr>
 <tr class="memitem:a0c5f6b6bb6f4d6dacae7d8e7a06803c2" id="r_a0c5f6b6bb6f4d6dacae7d8e7a06803c2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0c5f6b6bb6f4d6dacae7d8e7a06803c2">renderer_3d_draw_electron_gun</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
@@ -187,9 +193,9 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00023">23</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00174">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00254">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
 
 </div>
 </div>
@@ -230,9 +236,46 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00061">61</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>.</p>
+
+</div>
+</div>
+<a id="aa82e295b4c035130b0b8ed989cf992e4" name="aa82e295b4c035130b0b8ed989cf992e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa82e295b4c035130b0b8ed989cf992e4">&#9670;&#160;</a></span>renderer_3d_screen_band_color()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Color renderer_3d_screen_band_color </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>norm_intensity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Color</td>          <td class="paramname"><span class="paramname"><em>base_tint</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Maps normalized detector screen intensity in [0, 1] to a wide-dynamic-range phosphor glow color so dim side fringes and blazing central maxima stay visually distinct. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">norm_intensity</td><td>Normalized screen intensity in [0.0f, 1.0f] (clamped; non-finite yields 0). </td></tr>
+    <tr><td class="paramname">base_tint</td><td>Wavelength color tint. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Opaque Raylib Color ranging from dark charcoal -&gt; dim tint -&gt; vivid tint -&gt; white-hot peak. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00083">83</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+
+<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_band_color()</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_band_color()</a>.</p>
 
 </div>
 </div>
@@ -260,11 +303,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>World X position of the detector screen along the optical rail. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00083">83</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00106">106</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, and <a class="el" href="validation_8h_source.html#l00053">SimParams::screen_distance_m</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, and <a class="el" href="validation_8h_source.html#l00052">SimParams::screen_distance_m</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00123">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00290">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00190">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00886">renderer_3d_draw_overlay()</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>.</p>
 
 </div>
 </div>
@@ -297,11 +340,43 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Clamped world Z position in [-RENDERER_SCREEN_HALF_Z, RENDERER_SCREEN_HALF_Z]. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00090">90</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00113">113</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00090">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8h_source.html#l00021">RENDERER_SCREEN_HALF_Z</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00113">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8h_source.html#l00021">RENDERER_SCREEN_HALF_Z</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00090">renderer_3d_map_screen_y()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00113">renderer_3d_map_screen_y()</a>.</p>
+
+</div>
+</div>
+<a id="ac18e3e5a14a423af55721870b96e89f9" name="ac18e3e5a14a423af55721870b96e89f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac18e3e5a14a423af55721870b96e89f9">&#9670;&#160;</a></span>renderer_3d_slit_width_world()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float renderer_3d_slit_width_world </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *</td>          <td class="paramname"><span class="paramname"><em>sim</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the 3D world aperture width of each slit opening along Z. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sim</td><td>Pointer to <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Slit opening width in world units (0.0f if sim is NULL or invalid). </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00133">133</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+
+<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00133">renderer_3d_slit_width_world()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00133">renderer_3d_slit_width_world()</a>.</p>
 
 </div>
 </div>
@@ -329,11 +404,60 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Half-separation in world units (0.0f for single-slit or invalid sim). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00110">110</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00140">140</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00110">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="validation_8h_source.html#l00025">SIM_MAX_SLIT_SEPARATION_UM</a>, <a class="el" href="validation_8h_source.html#l00023">SIM_MIN_SLIT_SEPARATION_UM</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::slit_mode</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::slit_separation_um</a>, and <a class="el" href="wave__math_8h_source.html#l00018">WAVE_MODE_SINGLE_SLIT</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00140">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="validation_8h_source.html#l00025">SIM_MAX_SLIT_SEPARATION_UM</a>, <a class="el" href="validation_8h_source.html#l00023">SIM_MIN_SLIT_SEPARATION_UM</a>, <a class="el" href="validation_8h_source.html#l00054">SimParams::slit_mode</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_separation_um</a>, and <a class="el" href="wave__math_8h_source.html#l00018">WAVE_MODE_SINGLE_SLIT</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00239">renderer_3d_draw_slit_barrier()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00110">renderer_3d_slit_half_sep_world()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00353">renderer_3d_draw_slit_barrier()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00140">renderer_3d_slit_half_sep_world()</a>.</p>
+
+</div>
+</div>
+<a id="aa34a8e0377abea32d3a29684c2a97dc1" name="aa34a8e0377abea32d3a29684c2a97dc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa34a8e0377abea32d3a29684c2a97dc1">&#9670;&#160;</a></span>renderer_3d_quantum_eraser_reference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool renderer_3d_quantum_eraser_reference </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *</td>          <td class="paramname"><span class="paramname"><em>sim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float *</td>          <td class="paramname"><span class="paramname"><em>out_coherent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float *</td>          <td class="paramname"><span class="paramname"><em>out_incoherent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>len</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Evaluates coherent double-slit and incoherent which-way comparison profiles for the quantum eraser HUD overlay. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sim</td><td>Pointer to a valid <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a>. </td></tr>
+    <tr><td class="paramname">out_coherent</td><td>Destination buffer of length QUANTUM_SIM_PROFILE_BINS for coherent I(y). </td></tr>
+    <tr><td class="paramname">out_incoherent</td><td>Destination buffer of length QUANTUM_SIM_PROFILE_BINS for collapsed I(y). </td></tr>
+    <tr><td class="paramname">len</td><td>Length of both output arrays (must equal QUANTUM_SIM_PROFILE_BINS). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if profiles were computed cleanly, false on invalid inputs or length mismatch. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00153">153</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, <a class="el" href="renderer__3d_8c_source.html#l00153">renderer_3d_quantum_eraser_reference()</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::screen_distance_m</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_separation_um</a>, <a class="el" href="validation_8h_source.html#l00050">SimParams::slit_width_um</a>, <a class="el" href="wave__math_8h_source.html#l00019">WAVE_MODE_DOUBLE_SLIT</a>, <a class="el" href="wave__math_8h_source.html#l00020">WAVE_MODE_WHICH_WAY</a>, <a class="el" href="wave__math_8c_source.html#l00133">wave_sample_fraunhofer_profile()</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00153">renderer_3d_quantum_eraser_reference()</a>.</p>
 
 </div>
 </div>
@@ -360,11 +484,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00123">123</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00190">190</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00123">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8h_source.html#l00019">RENDERER_BENCH_HALF_Z</a>, and <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>.</p>
+<p class="reference">References <a class="el" href="renderer__3d_8c_source.html#l00190">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00019">RENDERER_BENCH_HALF_Z</a>, and <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00123">renderer_3d_draw_bench()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00190">renderer_3d_draw_bench()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>.</p>
 
 </div>
 </div>
@@ -391,11 +515,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00174">174</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00254">254</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00174">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>, and <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>.</p>
+<p class="reference">References <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00254">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>, <a class="el" href="validation_8h_source.html#l00042">SIM_MODE_PARTICLE</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00174">renderer_3d_draw_electron_gun()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00254">renderer_3d_draw_electron_gun()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>.</p>
 
 </div>
 </div>
@@ -422,11 +546,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00239">239</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00353">353</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00239">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00110">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00019">RENDERER_BENCH_HALF_Z</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::slit_mode</a>, <a class="el" href="wave__math_8h_source.html#l00018">WAVE_MODE_SINGLE_SLIT</a>, and <a class="el" href="wave__math_8h_source.html#l00020">WAVE_MODE_WHICH_WAY</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00353">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00140">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00019">RENDERER_BENCH_HALF_Z</a>, <a class="el" href="validation_8h_source.html#l00054">SimParams::slit_mode</a>, <a class="el" href="wave__math_8h_source.html#l00018">WAVE_MODE_SINGLE_SLIT</a>, and <a class="el" href="wave__math_8h_source.html#l00020">WAVE_MODE_WHICH_WAY</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00239">renderer_3d_draw_slit_barrier()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00353">renderer_3d_draw_slit_barrier()</a>.</p>
 
 </div>
 </div>
@@ -453,11 +577,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00290">290</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00443">443</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00290">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, and <a class="el" href="renderer__3d_8h_source.html#l00021">RENDERER_SCREEN_HALF_Z</a>.</p>
+<p class="reference">References <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00384">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_get_wave_screen_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00021">RENDERER_SCREEN_HALF_Z</a>, <a class="el" href="validation_8h_source.html#l00041">SIM_MODE_WAVE</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00290">renderer_3d_draw_detector_screen()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>.</p>
 
 </div>
 </div>
@@ -489,11 +613,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00330">330</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00517">517</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="complex_8c_source.html#l00045">abs_sq_complex()</a>, <a class="el" href="complex__grid_8c_source.html#l00055">complex_grid_get()</a>, <a class="el" href="complex__grid_8c_source.html#l00121">complex_grid_max_abs_sq()</a>, <a class="el" href="validation_8h_source.html#l00056">SimParams::display_mode</a>, <a class="el" href="pde__solver_8h_source.html#l00033">PdeSolver::height</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8h_source.html#l00041">PdeSolver::psi</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="validation_8h_source.html#l00042">SIM_MODE_PARTICLE</a>, <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>, and <a class="el" href="pde__solver_8h_source.html#l00032">PdeSolver::width</a>.</p>
+<p class="reference">References <a class="el" href="complex_8c_source.html#l00045">abs_sq_complex()</a>, <a class="el" href="complex__grid_8c_source.html#l00055">complex_grid_get()</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="pde__solver_8h_source.html#l00033">PdeSolver::height</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8h_source.html#l00041">PdeSolver::psi</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00061">renderer_3d_intensity_color()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="validation_8h_source.html#l00041">SIM_MODE_WAVE</a>, <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>, and <a class="el" href="pde__solver_8h_source.html#l00032">PdeSolver::width</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>.</p>
 
 </div>
 </div>
@@ -520,11 +644,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00395">395</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00628">628</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00043">SimParticle::active</a>, <a class="el" href="validation_8h_source.html#l00056">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8h_source.html#l00048">SimParticle::progress</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00023">QUANTUM_SIM_MAX_ACTIVE_PARTICLES</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00090">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00110">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>, <a class="el" href="validation_8h_source.html#l00041">SIM_MODE_WAVE</a>, <a class="el" href="quantum__sim_8h_source.html#l00045">SimParticle::slit_y_m</a>, <a class="el" href="quantum__sim_8h_source.html#l00046">SimParticle::target_y</a>, <a class="el" href="quantum__sim_8h_source.html#l00047">SimParticle::target_z</a>, and <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00043">SimParticle::active</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8h_source.html#l00048">SimParticle::progress</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00023">QUANTUM_SIM_MAX_ACTIVE_PARTICLES</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00113">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00140">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>, <a class="el" href="validation_8h_source.html#l00042">SIM_MODE_PARTICLE</a>, <a class="el" href="quantum__sim_8h_source.html#l00045">SimParticle::slit_y_m</a>, <a class="el" href="quantum__sim_8h_source.html#l00046">SimParticle::target_y</a>, <a class="el" href="quantum__sim_8h_source.html#l00047">SimParticle::target_z</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>.</p>
 
 </div>
 </div>
@@ -551,11 +675,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00444">444</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00677">677</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="detector__screen_8h_source.html#l00018">DetectorHit::age_sec</a>, <a class="el" href="detector__screen_8c_source.html#l00161">detector_screen_recent_hits()</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00026">QUANTUM_SIM_DEFAULT_MAX_HITS</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00090">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>, and <a class="el" href="detector__screen_8h_source.html#l00017">DetectorHit::z</a>.</p>
+<p class="reference">References <a class="el" href="detector__screen_8h_source.html#l00018">DetectorHit::age_sec</a>, <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="detector__screen_8c_source.html#l00161">detector_screen_recent_hits()</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00026">QUANTUM_SIM_DEFAULT_MAX_HITS</a>, <a class="el" href="quantum__sim_8c_source.html#l00384">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00113">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_band_color()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00023">renderer_3d_wavelength_color()</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, <a class="el" href="validation_8h_source.html#l00042">SIM_MODE_PARTICLE</a>, <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>, <a class="el" href="detector__screen_8h_source.html#l00016">DetectorHit::y</a>, and <a class="el" href="detector__screen_8h_source.html#l00017">DetectorHit::z</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>.</p>
 
 </div>
 </div>
@@ -587,11 +711,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00472">472</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00719">719</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8h_source.html#l00025">LabCameraController::camera</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00123">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00290">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00174">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>, <a class="el" href="renderer__3d_8c_source.html#l00239">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, and <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8h_source.html#l00027">LabCameraController::camera</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00190">renderer_3d_draw_bench()</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00254">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>, <a class="el" href="renderer__3d_8c_source.html#l00353">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, and <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>
@@ -635,11 +759,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00559">559</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="renderer__3d_8c_source.html#l00886">886</a> of file <a class="el" href="renderer__3d_8c_source.html">renderer_3d.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00559">renderer_3d_draw_overlay()</a>, and <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="renderer__3d_8c_source.html#l00886">renderer_3d_draw_overlay()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8h_source.html#l00015">RENDERER_BARRIER_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00017">RENDERER_BEAM_Y</a>, <a class="el" href="renderer__3d_8h_source.html#l00019">RENDERER_BENCH_HALF_Z</a>, <a class="el" href="renderer__3d_8h_source.html#l00013">RENDERER_GUN_X</a>, <a class="el" href="renderer__3d_8h_source.html#l00021">RENDERER_SCREEN_HALF_Z</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::screen_distance_m</a>, <a class="el" href="validation_8h_source.html#l00054">SimParams::slit_mode</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_separation_um</a>, <a class="el" href="validation_8h_source.html#l00050">SimParams::slit_width_um</a>, <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>, and <a class="el" href="wave__math_8h_source.html#l00018">WAVE_MODE_SINGLE_SLIT</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="renderer__3d_8c_source.html#l00559">renderer_3d_draw_overlay()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="renderer__3d_8c_source.html#l00886">renderer_3d_draw_overlay()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>

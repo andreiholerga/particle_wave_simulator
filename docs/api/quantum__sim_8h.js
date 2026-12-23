@@ -17,6 +17,7 @@ var quantum__sim_8h =
     [ "quantum_sim_step", "quantum__sim_8h.html#a97bf8b7708d4988e361f0852c428d52b", null ],
     [ "quantum_sim_step_once", "quantum__sim_8h.html#ac9f4ce0c3af16962695562e1cc4ae27d", null ],
     [ "quantum_sim_get_analytical_profile", "quantum__sim_8h.html#a24750224159ef07956ba84c265f295b0", null ],
+    [ "quantum_sim_get_wave_screen_profile", "quantum__sim_8h.html#add3d00d6cbf43562a5520d33223b68b9", null ],
     [ "quantum_sim_get_histogram", "quantum__sim_8h.html#ab9ee5369b7f2f806d7db4ca870e18c55", null ],
     [ "quantum_sim_fringe_spacing_m", "quantum__sim_8h.html#a4c5d106634f6928af1bb23bed51e20eb", null ],
     [ "quantum_sim_fringe_contrast", "quantum__sim_8h.html#a7c7b6747abf94bb18c6c09b4ace8ce3b", null ],

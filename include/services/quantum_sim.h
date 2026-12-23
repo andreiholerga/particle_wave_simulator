@@ -63,6 +63,7 @@ typedef struct {
     SimParticle particles[QUANTUM_SIM_MAX_ACTIVE_PARTICLES]; /**< Active in-flight particles. */
     float emission_accumulator;       /**< Fractional particle accumulator for rate timing. */
     float initial_wave_norm;          /**< Reference total probability for wave re-seeding. */
+    float wave_screen_exposure;       /**< Detector screen wave illumination factor in [0, 1]. */
     float elapsed_time;               /**< Total simulated wall time in seconds. */
     bool paused;                      /**< When true, continuous step() becomes a no-op. */
     bool valid;                       /**< True if all owned subsystems initialized cleanly. */
@@ -154,6 +155,17 @@ bool quantum_sim_step_once(QuantumSim *sim, float dt);
 bool quantum_sim_get_analytical_profile(const QuantumSim *sim,
                                         float *out_profile,
                                         size_t out_len);
+
+/**
+ * @brief Copies the live wave intensity pattern projected onto the detector screen in Wave mode.
+ * @param sim Pointer to a valid QuantumSim.
+ * @param out_profile Destination buffer of length QUANTUM_SIM_PROFILE_BINS.
+ * @param out_len Length of out_profile (must equal QUANTUM_SIM_PROFILE_BINS).
+ * @return true if copied successfully, false on invalid pointer or length mismatch.
+ */
+bool quantum_sim_get_wave_screen_profile(const QuantumSim *sim,
+                                         float *out_profile,
+                                         size_t out_len);
 
 /**
  * @brief Copies the peak-normalized accumulated particle hit histogram from the detector screen.

@@ -52,9 +52,7 @@ static bool is_valid_slit_mode(WaveSlitMode mode) {
 }
 
 static bool is_valid_display_mode(SimDisplayMode mode) {
-    return mode == SIM_MODE_WAVE ||
-           mode == SIM_MODE_PARTICLE ||
-           mode == SIM_MODE_HYBRID;
+    return mode == SIM_MODE_WAVE || mode == SIM_MODE_PARTICLE;
 }
 
 bool validation_is_finite(float value) {
@@ -69,7 +67,7 @@ SimParams validation_default_params(void) {
     defaults.screen_distance_m = 1.5f;
     defaults.emission_rate = 120.0f;
     defaults.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-    defaults.display_mode = SIM_MODE_HYBRID;
+    defaults.display_mode = SIM_MODE_WAVE;
     return defaults;
 }
 

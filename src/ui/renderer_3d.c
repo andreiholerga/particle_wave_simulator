@@ -80,6 +80,29 @@ Color renderer_3d_intensity_color(float norm_intensity, Color base_tint, unsigne
     return (Color){r, g, b, alpha};
 }
 
+Color renderer_3d_screen_band_color(float norm_intensity, Color base_tint) {
+    if (!validation_is_finite(norm_intensity) || norm_intensity <= 0.0f) {
+        return (Color){8, 11, 16, 255};
+    }
+    float x = (norm_intensity > 1.0f) ? 1.0f : norm_intensity;
+
+    /* Wide dynamic range: low fringes stay dim, mid fringes vivid color, central peak white-hot */
+    if (x <= 0.72f) {
+        float t = powf(x / 0.72f, 1.65f);
+        unsigned char r = (unsigned char)(8.0f + t * ((float)base_tint.r - 8.0f));
+        unsigned char g = (unsigned char)(11.0f + t * ((float)base_tint.g - 11.0f));
+        unsigned char b = (unsigned char)(16.0f + t * ((float)base_tint.b - 16.0f));
+        return (Color){r, g, b, 255};
+    }
+
+    float h = (x - 0.72f) / 0.28f;
+    float hot = h * 0.88f;
+    unsigned char r = (unsigned char)((float)base_tint.r + hot * (255.0f - (float)base_tint.r));
+    unsigned char g = (unsigned char)((float)base_tint.g + hot * (255.0f - (float)base_tint.g));
+    unsigned char b = (unsigned char)((float)base_tint.b + hot * (255.0f - (float)base_tint.b));
+    return (Color){r, g, b, 255};
+}
+
 float renderer_3d_screen_x(const QuantumSim *sim) {
     if (!quantum_sim_is_valid(sim)) {
         return 3.15f;
@@ -267,15 +290,17 @@ void renderer_3d_draw_electron_gun(const QuantumSim *sim) {
                        (Color){120, 132, 150, 255});
     }
 
-    /* Glowing emission aperture & faint collimated beam guide toward barrier */
+    /* Glowing emission aperture (subtle collimated beam guide shown in Particle mode only) */
     DrawSphere((Vector3){RENDERER_GUN_X, RENDERER_BEAM_Y, 0.0f}, 0.09f, beam_col);
-    Color cone_col = (Color){beam_col.r, beam_col.g, beam_col.b, 42};
-    DrawCylinderEx((Vector3){RENDERER_GUN_X, RENDERER_BEAM_Y, 0.0f},
-                   (Vector3){RENDERER_BARRIER_X - 0.08f, RENDERER_BEAM_Y, 0.0f},
-                   0.05f,
-                   0.38f,
-                   16,
-                   cone_col);
+    if (sim->params.display_mode == SIM_MODE_PARTICLE) {
+        Color cone_col = (Color){beam_col.r, beam_col.g, beam_col.b, 38};
+        DrawCylinderEx((Vector3){RENDERER_GUN_X, RENDERER_BEAM_Y, 0.0f},
+                       (Vector3){RENDERER_BARRIER_X - 0.08f, RENDERER_BEAM_Y, 0.0f},
+                       0.05f,
+                       0.38f,
+                       16,
+                       cone_col);
+    }
 }
 
 static void draw_barrier_panel(float z_start, float z_end, float wall_h, Color col) {
@@ -378,6 +403,43 @@ void renderer_3d_draw_slit_barrier(const QuantumSim *sim) {
     }
 }
 
+static void draw_screen_fringe_face(float face_x, const float *profile, Color tint) {
+    float z_min = -RENDERER_SCREEN_HALF_Z + 0.04f;
+    float z_span = (2.0f * RENDERER_SCREEN_HALF_Z) - 0.08f;
+    float ys[4] = {0.30f, 0.56f, 1.98f, 2.24f};
+    float y_atten[4] = {0.14f, 1.0f, 1.0f, 0.14f};
+
+    rlBegin(RL_TRIANGLES);
+    for (size_t i = 0; i < QUANTUM_SIM_PROFILE_BINS; ++i) {
+        float z0 = z_min + ((float)i / (float)QUANTUM_SIM_PROFILE_BINS) * z_span;
+        float z1 = z_min + ((float)(i + 1U) / (float)QUANTUM_SIM_PROFILE_BINS) * z_span;
+        float val = profile[i];
+
+        for (int seg = 0; seg < 3; ++seg) {
+            rlCheckRenderBatchLimit(6);
+            Color c_lo = renderer_3d_screen_band_color(val * y_atten[seg], tint);
+            Color c_hi = renderer_3d_screen_band_color(val * y_atten[seg + 1], tint);
+            float ya = ys[seg];
+            float yb = ys[seg + 1];
+
+            rlColor4ub(c_lo.r, c_lo.g, c_lo.b, 255);
+            rlVertex3f(face_x, ya, z0);
+            rlColor4ub(c_lo.r, c_lo.g, c_lo.b, 255);
+            rlVertex3f(face_x, ya, z1);
+            rlColor4ub(c_hi.r, c_hi.g, c_hi.b, 255);
+            rlVertex3f(face_x, yb, z1);
+
+            rlColor4ub(c_lo.r, c_lo.g, c_lo.b, 255);
+            rlVertex3f(face_x, ya, z0);
+            rlColor4ub(c_hi.r, c_hi.g, c_hi.b, 255);
+            rlVertex3f(face_x, yb, z1);
+            rlColor4ub(c_hi.r, c_hi.g, c_hi.b, 255);
+            rlVertex3f(face_x, yb, z0);
+        }
+    }
+    rlEnd();
+}
+
 void renderer_3d_draw_detector_screen(const QuantumSim *sim) {
     if (!quantum_sim_is_valid(sim)) {
         return;
@@ -392,14 +454,33 @@ void renderer_3d_draw_detector_screen(const QuantumSim *sim) {
     DrawCube((Vector3){sx, 0.16f, 0.0f}, 0.45f, 0.18f, 1.3f, (Color){44, 50, 62, 255});
 
     /* Phosphor-coated detector slab and metallic frame */
-    DrawCube((Vector3){sx, screen_y, 0.0f}, 0.10f, screen_h, screen_w, (Color){18, 28, 34, 255});
+    DrawCube((Vector3){sx, screen_y, 0.0f}, 0.10f, screen_h, screen_w, (Color){12, 16, 22, 255});
     DrawCubeWires((Vector3){sx, screen_y, 0.0f}, 0.11f, screen_h, screen_w, (Color){72, 210, 185, 255});
 
-    /* Graduation tick lines across transverse Z axis on the front face */
-    Color tick_col = (Color){42, 95, 90, 255};
+    /* Render live brightness-graded fringes on both frosted-glass faces of the detector screen */
+    float profile[QUANTUM_SIM_PROFILE_BINS];
+    bool has_profile = (sim->params.display_mode == SIM_MODE_WAVE)
+        ? quantum_sim_get_wave_screen_profile(sim, profile, QUANTUM_SIM_PROFILE_BINS)
+        : quantum_sim_get_histogram(sim, profile, QUANTUM_SIM_PROFILE_BINS);
+
+    if (has_profile) {
+        Color tint = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+        rlDrawRenderBatchActive();
+        rlDisableBackfaceCulling();
+        draw_screen_fringe_face(sx - 0.056f, profile, tint);
+        draw_screen_fringe_face(sx + 0.056f, profile, tint);
+        rlDrawRenderBatchActive();
+        rlEnableBackfaceCulling();
+    }
+
+    /* Subtle graduation tick lines across transverse Z axis on the front face */
+    Color tick_col = (Color){64, 130, 125, 110};
     for (float z = -1.8f; z <= 1.81f; z += 0.45f) {
-        DrawLine3D((Vector3){sx - 0.055f, 0.32f, z},
-                   (Vector3){sx - 0.055f, screen_y + 0.45f * screen_h, z},
+        DrawLine3D((Vector3){sx - 0.060f, 0.30f, z},
+                   (Vector3){sx - 0.060f, 0.44f, z},
+                   tick_col);
+        DrawLine3D((Vector3){sx - 0.060f, 2.10f, z},
+                   (Vector3){sx - 0.060f, 2.24f, z},
                    tick_col);
     }
 }
@@ -418,8 +499,23 @@ static float grid_y_to_world_z(size_t gy, size_t height) {
     return -RENDERER_SCREEN_HALF_Z + t * (2.0f * RENDERER_SCREEN_HALF_Z);
 }
 
+static float sample_normalized_wave(const QuantumSim *sim,
+                                    size_t gx,
+                                    size_t gy,
+                                    size_t barrier_col,
+                                    float inv_left,
+                                    float inv_right) {
+    float sq = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy));
+    float scale = (gx <= barrier_col) ? inv_left : inv_right;
+    float norm = sq * scale;
+    if (norm > 1.0f) {
+        norm = 1.0f;
+    }
+    return norm;
+}
+
 void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap) {
-    if (!quantum_sim_is_valid(sim) || sim->params.display_mode == SIM_MODE_PARTICLE) {
+    if (!quantum_sim_is_valid(sim) || sim->params.display_mode != SIM_MODE_WAVE) {
         return;
     }
 
@@ -429,62 +525,108 @@ void renderer_3d_draw_wave_field(const QuantumSim *sim, bool flat_heatmap) {
         return;
     }
 
-    float max_sq = complex_grid_max_abs_sq(&sim->pde.psi);
-    float inv_max = (max_sq > 1e-8f) ? (1.0f / max_sq) : 0.0f;
-    float screen_x = renderer_3d_screen_x(sim);
     size_t barrier_col = (w * 45) / 100;
-    float base_y = 0.14f;
-    float amp_scale = flat_heatmap ? 0.0f : 1.15f;
-    Color tint = renderer_3d_wavelength_color(sim->params.wavelength_nm);
-    unsigned char alpha = flat_heatmap ? 235 : 210;
+    float max_left = 0.0f;
+    float max_right = 0.0f;
+    for (size_t gy = 0; gy < h; ++gy) {
+        for (size_t gx = 0; gx < w; ++gx) {
+            float sq = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy));
+            if (gx <= barrier_col) {
+                if (sq > max_left) {
+                    max_left = sq;
+                }
+            } else {
+                if (sq > max_right) {
+                    max_right = sq;
+                }
+            }
+        }
+    }
 
+    float inv_left = (max_left > 1e-8f) ? (1.0f / max_left) : 0.0f;
+    float right_ref = max_right;
+    if (right_ref < max_left * 0.008f) {
+        right_ref = max_left * 0.008f;
+    }
+    float inv_right = (right_ref > 1e-8f) ? (1.0f / right_ref) : 0.0f;
+
+    float screen_x = renderer_3d_screen_x(sim);
+    float base_y = 0.16f;
+    float amp_scale = flat_heatmap ? 0.0f : 1.05f;
+    Color tint = renderer_3d_wavelength_color(sim->params.wavelength_nm);
+
+    /* Flush prior batches before disabling backface culling so triangles never vanish at any angle */
+    rlDrawRenderBatchActive();
     rlDisableBackfaceCulling();
     rlBegin(RL_TRIANGLES);
     for (size_t gy = 0; gy + 1 < h; ++gy) {
         float z0 = grid_y_to_world_z(gy, h);
         float z1 = grid_y_to_world_z(gy + 1, h);
         for (size_t gx = 0; gx + 1 < w; ++gx) {
+            rlCheckRenderBatchLimit(6);
             float x0 = grid_x_to_world(gx, w, barrier_col, screen_x);
             float x1 = grid_x_to_world(gx + 1, w, barrier_col, screen_x);
 
-            float v00 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy)) * inv_max;
-            float v10 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx + 1, gy)) * inv_max;
-            float v01 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx, gy + 1)) * inv_max;
-            float v11 = abs_sq_complex(complex_grid_get(&sim->pde.psi, gx + 1, gy + 1)) * inv_max;
+            float v00 = sample_normalized_wave(sim, gx, gy, barrier_col, inv_left, inv_right);
+            float v10 = sample_normalized_wave(sim, gx + 1, gy, barrier_col, inv_left, inv_right);
+            float v01 = sample_normalized_wave(sim, gx, gy + 1, barrier_col, inv_left, inv_right);
+            float v11 = sample_normalized_wave(sim, gx + 1, gy + 1, barrier_col, inv_left, inv_right);
 
             float y00 = base_y + amp_scale * sqrtf(v00);
             float y10 = base_y + amp_scale * sqrtf(v10);
             float y01 = base_y + amp_scale * sqrtf(v01);
             float y11 = base_y + amp_scale * sqrtf(v11);
 
-            Color c00 = renderer_3d_intensity_color(v00, tint, alpha);
-            Color c10 = renderer_3d_intensity_color(v10, tint, alpha);
-            Color c01 = renderer_3d_intensity_color(v01, tint, alpha);
-            Color c11 = renderer_3d_intensity_color(v11, tint, alpha);
+            Color c00 = renderer_3d_intensity_color(v00, tint, 255);
+            Color c10 = renderer_3d_intensity_color(v10, tint, 255);
+            Color c01 = renderer_3d_intensity_color(v01, tint, 255);
+            Color c11 = renderer_3d_intensity_color(v11, tint, 255);
 
             /* Triangle 1: (0,0) -> (1,0) -> (1,1) */
-            rlColor4ub(c00.r, c00.g, c00.b, c00.a);
+            rlColor4ub(c00.r, c00.g, c00.b, 255);
             rlVertex3f(x0, y00, z0);
-            rlColor4ub(c10.r, c10.g, c10.b, c10.a);
+            rlColor4ub(c10.r, c10.g, c10.b, 255);
             rlVertex3f(x1, y10, z0);
-            rlColor4ub(c11.r, c11.g, c11.b, c11.a);
+            rlColor4ub(c11.r, c11.g, c11.b, 255);
             rlVertex3f(x1, y11, z1);
 
             /* Triangle 2: (0,0) -> (1,1) -> (0,1) */
-            rlColor4ub(c00.r, c00.g, c00.b, c00.a);
+            rlColor4ub(c00.r, c00.g, c00.b, 255);
             rlVertex3f(x0, y00, z0);
-            rlColor4ub(c11.r, c11.g, c11.b, c11.a);
+            rlColor4ub(c11.r, c11.g, c11.b, 255);
             rlVertex3f(x1, y11, z1);
-            rlColor4ub(c01.r, c01.g, c01.b, c01.a);
+            rlColor4ub(c01.r, c01.g, c01.b, 255);
             rlVertex3f(x0, y01, z1);
         }
     }
     rlEnd();
+    rlDrawRenderBatchActive();
     rlEnableBackfaceCulling();
+
+    /* Subtle crest contour lines in 3D view so wave geometry stays readable from every orbit angle */
+    if (!flat_heatmap) {
+        Color ridge_col = (Color){205, 235, 255, 70};
+        rlBegin(RL_LINES);
+        for (size_t gy = 0; gy < h; gy += 3) {
+            float z = grid_y_to_world_z(gy, h);
+            for (size_t gx = 0; gx + 1 < w; ++gx) {
+                rlCheckRenderBatchLimit(2);
+                float v0 = sample_normalized_wave(sim, gx, gy, barrier_col, inv_left, inv_right);
+                float v1 = sample_normalized_wave(sim, gx + 1, gy, barrier_col, inv_left, inv_right);
+                float x0 = grid_x_to_world(gx, w, barrier_col, screen_x);
+                float x1 = grid_x_to_world(gx + 1, w, barrier_col, screen_x);
+                rlColor4ub(ridge_col.r, ridge_col.g, ridge_col.b, ridge_col.a);
+                rlVertex3f(x0, base_y + amp_scale * sqrtf(v0) + 0.008f, z);
+                rlVertex3f(x1, base_y + amp_scale * sqrtf(v1) + 0.008f, z);
+            }
+        }
+        rlEnd();
+        rlDrawRenderBatchActive();
+    }
 }
 
 void renderer_3d_draw_particles(const QuantumSim *sim) {
-    if (!quantum_sim_is_valid(sim) || sim->params.display_mode == SIM_MODE_WAVE) {
+    if (!quantum_sim_is_valid(sim) || sim->params.display_mode != SIM_MODE_PARTICLE) {
         return;
     }
 
@@ -533,7 +675,7 @@ void renderer_3d_draw_particles(const QuantumSim *sim) {
 }
 
 void renderer_3d_draw_hit_markers(const QuantumSim *sim) {
-    if (!quantum_sim_is_valid(sim)) {
+    if (!quantum_sim_is_valid(sim) || sim->params.display_mode != SIM_MODE_PARTICLE) {
         return;
     }
 
@@ -543,20 +685,34 @@ void renderer_3d_draw_hit_markers(const QuantumSim *sim) {
         return;
     }
 
-    float sx = renderer_3d_screen_x(sim) - 0.06f;
+    float hist[QUANTUM_SIM_PROFILE_BINS];
+    if (!quantum_sim_get_histogram(sim, hist, QUANTUM_SIM_PROFILE_BINS)) {
+        return;
+    }
+
+    float sx = renderer_3d_screen_x(sim) - 0.064f;
+    float half_w = sim->config.screen_half_width_m;
     Color base_col = renderer_3d_wavelength_color(sim->params.wavelength_nm);
 
     for (size_t i = 0; i < count; ++i) {
         float hit_z = renderer_3d_map_screen_y(sim, hits[i].y);
         float hit_y = RENDERER_BEAM_Y + (hits[i].z / 0.004f) * 0.72f;
-        float fade = 1.0f / (1.0f + hits[i].age_sec * 0.35f);
-        unsigned char alpha = (unsigned char)(85.0f + fade * 170.0f);
-        float radius = 0.024f + fade * 0.018f;
+        float u_bin = (hits[i].y + half_w) / (2.0f * half_w);
+        if (u_bin < 0.0f) {
+            u_bin = 0.0f;
+        } else if (u_bin > 0.9999f) {
+            u_bin = 0.9999f;
+        }
+        size_t bin = (size_t)(u_bin * (float)QUANTUM_SIM_PROFILE_BINS);
+        float density = hist[bin];
 
-        Color col = (hits[i].age_sec < 0.2f)
-            ? (Color){245, 255, 255, alpha}
-            : (Color){base_col.r, base_col.g, base_col.b, alpha};
-        DrawSphere((Vector3){sx, hit_y, hit_z}, radius, col);
+        float fade = 1.0f / (1.0f + hits[i].age_sec * 0.55f);
+        float radius = 0.010f + 0.007f * density + ((hits[i].age_sec < 0.12f) ? 0.006f : 0.0f);
+        Color c = (hits[i].age_sec < 0.12f)
+            ? (Color){245, 255, 255, 235}
+            : renderer_3d_screen_band_color(0.18f + 0.82f * density, base_col);
+        c.a = (unsigned char)(60.0f + fade * (65.0f + 130.0f * density));
+        DrawSphere((Vector3){sx, hit_y, hit_z}, radius, c);
     }
 }
 
@@ -589,11 +745,20 @@ static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, in
     DrawRectangleLines(box_x, box_y, box_w, box_h, (Color){70, 120, 170, 230});
 
     char header[96];
-    snprintf(header,
-             sizeof(header),
-             "DETECTOR INTENSITY  Hits:%zu  V:%.2f",
-             quantum_sim_total_hits(sim),
-             quantum_sim_fringe_contrast(sim));
+    bool is_wave = (sim->params.display_mode == SIM_MODE_WAVE);
+    if (is_wave) {
+        int exp_pct = (int)(sim->wave_screen_exposure * 100.0f + 0.5f);
+        snprintf(header,
+                 sizeof(header),
+                 "WAVE SCREEN INTENSITY  Signal:%d%%",
+                 exp_pct);
+    } else {
+        snprintf(header,
+                 sizeof(header),
+                 "PARTICLE INTENSITY  Hits:%zu  V:%.2f",
+                 quantum_sim_total_hits(sim),
+                 quantum_sim_fringe_contrast(sim));
+    }
     DrawText(header, box_x + 10, box_y + 8, 13, (Color){218, 236, 255, 255});
 
     int plot_x = box_x + 14;
@@ -603,24 +768,29 @@ static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, in
     DrawRectangle(plot_x, plot_y, plot_w, plot_h, (Color){10, 14, 22, 240});
     DrawRectangleLines(plot_x, plot_y, plot_w, plot_h, (Color){44, 62, 86, 255});
 
-    float hist[QUANTUM_SIM_PROFILE_BINS];
+    float bars[QUANTUM_SIM_PROFILE_BINS];
     float analytical[QUANTUM_SIM_PROFILE_BINS];
-    if (!quantum_sim_get_histogram(sim, hist, QUANTUM_SIM_PROFILE_BINS) ||
+    bool ok_bars = is_wave
+        ? quantum_sim_get_wave_screen_profile(sim, bars, QUANTUM_SIM_PROFILE_BINS)
+        : quantum_sim_get_histogram(sim, bars, QUANTUM_SIM_PROFILE_BINS);
+    if (!ok_bars ||
         !quantum_sim_get_analytical_profile(sim, analytical, QUANTUM_SIM_PROFILE_BINS)) {
         return;
     }
 
     Color bar_col = renderer_3d_wavelength_color(sim->params.wavelength_nm);
-    bar_col.a = 165;
+    bar_col.a = 175;
     float bin_w = (float)plot_w / (float)QUANTUM_SIM_PROFILE_BINS;
 
     for (size_t i = 0; i < QUANTUM_SIM_PROFILE_BINS; ++i) {
-        float h_norm = hist[i];
+        float h_norm = bars[i];
         if (h_norm > 0.0f) {
             int bh = (int)(h_norm * (float)(plot_h - 4));
             int bx = plot_x + (int)((float)i * bin_w);
             int bw = (int)ceilf(bin_w);
-            DrawRectangle(bx, plot_y + plot_h - bh - 1, bw, bh, bar_col);
+            Color c = renderer_3d_screen_band_color(h_norm, bar_col);
+            c.a = 195;
+            DrawRectangle(bx, plot_y + plot_h - bh - 1, bw, bh, c);
         }
     }
 
@@ -664,7 +834,11 @@ static void draw_intensity_histogram_hud(const QuantumSim *sim, int screen_w, in
 
     /* Compact legend */
     DrawRectangle(plot_x, box_y + box_h - 20, 10, 10, bar_col);
-    DrawText("Hits", plot_x + 14, box_y + box_h - 21, 11, (Color){188, 212, 232, 255});
+    DrawText(is_wave ? "Wave" : "Hits",
+             plot_x + 14,
+             box_y + box_h - 21,
+             11,
+             (Color){188, 212, 232, 255});
     DrawLineEx((Vector2){(float)(plot_x + 56), (float)(box_y + box_h - 15)},
                (Vector2){(float)(plot_x + 72), (float)(box_y + box_h - 15)},
                2.0f,

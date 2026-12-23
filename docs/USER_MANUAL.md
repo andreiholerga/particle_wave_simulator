@@ -26,10 +26,10 @@ The simulator opens a resizable 1280x760 OpenGL laboratory bench featuring:
 
 ### Step 1: Exploring the 3D Wave & Coherent Double-Slit Interference (`Young 2-Slit`)
 
-![3D Wave Heightfield & Hybrid Interference](screenshots/01_3d_wave.png)
+![3D Wave Heightfield & Screen Interference Fringes](screenshots/01_3d_wave.png)
 
-1. Press **`[1]`** (or click **`Young 2-Slit`** under **Presets [1-4]**) to load the coherent double-slit configuration ($\lambda = 550\,\text{nm}$, slit width $a = 20.0\,\mu\text{m}$, slit separation $d = 100\,\mu\text{m}$, screen distance $L = 1.50\,\text{m}$).
-2. Observe the green 3D wave heightfield diffracting through both slits (`Slits a=20 d=100um`) alongside individual particles striking the phosphor screen.
+1. Press **`[1]`** (or click **`Young 2-Slit`** under **Presets [1-4]**) to load the coherent double-slit **Wave** configuration ($\lambda = 550\,\text{nm}$, slit width $a = 20.0\,\mu\text{m}$, slit separation $d = 100\,\mu\text{m}$, screen distance $L = 1.50\,\text{m}$).
+2. Observe the 3D wave heightfield diffracting through both slits (`Slits a=20 d=100um`) and projecting luminous interference bands directly onto the detector screen.
 3. Read the live telemetry card inside the control panel:
    - **State & Clock**: `State: RUNNING | t=...s`
    - **Particle Counter**: Total accumulated hits and active particles in flight.
@@ -42,7 +42,7 @@ The simulator opens a resizable 1280x760 OpenGL laboratory bench featuring:
 
 ![Particle Accumulation Interference Fringes](screenshots/02_particle_accumulation.png)
 
-1. Click **`Particle`** in the **Physics View** row to focus exclusively on discrete particle quanta landing on the screen.
+1. Click **`Particle`** in the **Physics Mode** row (mutually exclusive with **Wave** mode) to run discrete particle quanta landing on the phosphor screen.
 2. Drag the **Emission Rate** slider rightwards (e.g., to `1200 /s`) to watch interference fringes emerge from individual hits.
 3. Compare the green bars in the **DETECTOR INTENSITY** chart against the gold analytical $I(y)$ curve and the dashed **Which-Way Baseline** envelope. Constructive interference peaks exceed the classical incoherent sum, while destructive nodes drop to zero ($V \approx 1.00$).
 

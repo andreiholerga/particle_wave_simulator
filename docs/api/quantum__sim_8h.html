@@ -169,6 +169,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:ac9f4ce0c3af16962695562e1cc4ae27d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the simulation by one tick dt even when paused (single-step mode).  <br /></td></tr>
 <tr class="memitem:a24750224159ef07956ba84c265f295b0" id="r_a24750224159ef07956ba84c265f295b0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a24750224159ef07956ba84c265f295b0">quantum_sim_get_analytical_profile</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim, float *out_profile, size_t out_len)</td></tr>
 <tr class="memdesc:a24750224159ef07956ba84c265f295b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the normalized analytical Fraunhofer intensity curve over the detector screen.  <br /></td></tr>
+<tr class="memitem:add3d00d6cbf43562a5520d33223b68b9" id="r_add3d00d6cbf43562a5520d33223b68b9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#add3d00d6cbf43562a5520d33223b68b9">quantum_sim_get_wave_screen_profile</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim, float *out_profile, size_t out_len)</td></tr>
+<tr class="memdesc:add3d00d6cbf43562a5520d33223b68b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the live wave intensity pattern projected onto the detector screen in Wave mode.  <br /></td></tr>
 <tr class="memitem:ab9ee5369b7f2f806d7db4ca870e18c55" id="r_ab9ee5369b7f2f806d7db4ca870e18c55"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab9ee5369b7f2f806d7db4ca870e18c55">quantum_sim_get_histogram</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim, float *out_hist, size_t out_len)</td></tr>
 <tr class="memdesc:ab9ee5369b7f2f806d7db4ca870e18c55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the peak-normalized accumulated particle hit histogram from the detector screen.  <br /></td></tr>
 <tr class="memitem:a4c5d106634f6928af1bb23bed51e20eb" id="r_a4c5d106634f6928af1bb23bed51e20eb"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a4c5d106634f6928af1bb23bed51e20eb">quantum_sim_fringe_spacing_m</a> (const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *sim)</td></tr>
@@ -201,7 +203,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="quantum__sim_8h_source.html#l00020">20</a> of file <a class="el" href="quantum__sim_8h_source.html">quantum_sim.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00328">quantum_sim_get_analytical_profile()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00358">quantum_sim_get_analytical_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_get_wave_screen_profile()</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00153">renderer_3d_quantum_eraser_reference()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
 
 </div>
 </div>
@@ -221,7 +223,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="quantum__sim_8h_source.html#l00023">23</a> of file <a class="el" href="quantum__sim_8h_source.html">quantum_sim.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_active_particle_count()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00414">quantum_sim_active_particle_count()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>.</p>
 
 </div>
 </div>
@@ -241,7 +243,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="quantum__sim_8h_source.html#l00026">26</a> of file <a class="el" href="quantum__sim_8h_source.html">quantum_sim.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00170">quantum_sim_default_config()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00191">quantum_sim_default_config()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>.</p>
 
 </div>
 </div>
@@ -270,11 +272,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Default <a class="el" href="struct_quantum_sim_config.html" title="Resource sizing and seed configuration for QuantumSim initialization.">QuantumSimConfig</a>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00170">170</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00191">191</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00034">QuantumSimConfig::max_recent_hits</a>, <a class="el" href="quantum__sim_8h_source.html#l00033">QuantumSimConfig::pde_height</a>, <a class="el" href="quantum__sim_8h_source.html#l00032">QuantumSimConfig::pde_width</a>, <a class="el" href="quantum__sim_8c_source.html#l00170">quantum_sim_default_config()</a>, <a class="el" href="quantum__sim_8h_source.html#l00026">QUANTUM_SIM_DEFAULT_MAX_HITS</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, and <a class="el" href="quantum__sim_8h_source.html#l00036">QuantumSimConfig::seed</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00034">QuantumSimConfig::max_recent_hits</a>, <a class="el" href="quantum__sim_8h_source.html#l00033">QuantumSimConfig::pde_height</a>, <a class="el" href="quantum__sim_8h_source.html#l00032">QuantumSimConfig::pde_width</a>, <a class="el" href="quantum__sim_8c_source.html#l00191">quantum_sim_default_config()</a>, <a class="el" href="quantum__sim_8h_source.html#l00026">QUANTUM_SIM_DEFAULT_MAX_HITS</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, and <a class="el" href="quantum__sim_8h_source.html#l00036">QuantumSimConfig::seed</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00180">quantum_sim_create()</a>, <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00170">quantum_sim_default_config()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00201">quantum_sim_create()</a>, <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00191">quantum_sim_default_config()</a>.</p>
 
 </div>
 </div>
@@ -302,11 +304,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Initialized <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a> (check <a class="el" href="#a220acccf9db0f76782d760537d834c47" title="Checks whether a QuantumSim instance is valid and ready to step.">quantum_sim_is_valid()</a>). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00180">180</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00201">201</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00180">quantum_sim_create()</a>, <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00170">quantum_sim_default_config()</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00201">quantum_sim_create()</a>, <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00191">quantum_sim_default_config()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="quantum__sim_8c_source.html#l00180">quantum_sim_create()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="quantum__sim_8c_source.html#l00201">quantum_sim_create()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>
@@ -339,11 +341,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Initialized <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a>, or invalid zeroed <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a> on bad config or OOM. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00185">185</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00206">206</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="detector__screen_8c_source.html#l00012">detector_screen_create()</a>, <a class="el" href="detector__screen_8c_source.html#l00056">detector_screen_is_valid()</a>, <a class="el" href="pde__solver_8h_source.html#l00020">PdeConfig::height</a>, <a class="el" href="quantum__sim_8h_source.html#l00056">QuantumSim::last_validation</a>, <a class="el" href="quantum__sim_8h_source.html#l00034">QuantumSimConfig::max_recent_hits</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00020">pde_config_default()</a>, <a class="el" href="quantum__sim_8h_source.html#l00033">QuantumSimConfig::pde_height</a>, <a class="el" href="pde__solver_8c_source.html#l00077">pde_solver_create()</a>, <a class="el" href="pde__solver_8c_source.html#l00132">pde_solver_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00032">QuantumSimConfig::pde_width</a>, <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00170">quantum_sim_default_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00227">quantum_sim_destroy()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, <a class="el" href="quantum__sim_8h_source.html#l00060">QuantumSim::rng</a>, <a class="el" href="sampler_8c_source.html#l00099">sampler_cdf_is_valid()</a>, <a class="el" href="sampler_8c_source.html#l00013">sampler_rng_seed()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, <a class="el" href="quantum__sim_8h_source.html#l00036">QuantumSimConfig::seed</a>, <a class="el" href="pde__solver_8h_source.html#l00024">PdeConfig::sponge_width</a>, <a class="el" href="quantum__sim_8h_source.html#l00068">QuantumSim::valid</a>, <a class="el" href="validation_8c_source.html#l00130">validation_check_params()</a>, <a class="el" href="validation_8c_source.html#l00157">validation_clamp_params()</a>, <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>, and <a class="el" href="pde__solver_8h_source.html#l00019">PdeConfig::width</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="quantum__sim_8h_source.html#l00057">QuantumSim::config</a>, <a class="el" href="detector__screen_8c_source.html#l00012">detector_screen_create()</a>, <a class="el" href="detector__screen_8c_source.html#l00056">detector_screen_is_valid()</a>, <a class="el" href="pde__solver_8h_source.html#l00020">PdeConfig::height</a>, <a class="el" href="quantum__sim_8h_source.html#l00056">QuantumSim::last_validation</a>, <a class="el" href="quantum__sim_8h_source.html#l00034">QuantumSimConfig::max_recent_hits</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00020">pde_config_default()</a>, <a class="el" href="quantum__sim_8h_source.html#l00033">QuantumSimConfig::pde_height</a>, <a class="el" href="pde__solver_8c_source.html#l00077">pde_solver_create()</a>, <a class="el" href="pde__solver_8c_source.html#l00132">pde_solver_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00032">QuantumSimConfig::pde_width</a>, <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00191">quantum_sim_default_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00248">quantum_sim_destroy()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, <a class="el" href="quantum__sim_8h_source.html#l00060">QuantumSim::rng</a>, <a class="el" href="sampler_8c_source.html#l00099">sampler_cdf_is_valid()</a>, <a class="el" href="sampler_8c_source.html#l00013">sampler_rng_seed()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="quantum__sim_8h_source.html#l00035">QuantumSimConfig::screen_half_width_m</a>, <a class="el" href="quantum__sim_8h_source.html#l00036">QuantumSimConfig::seed</a>, <a class="el" href="pde__solver_8h_source.html#l00024">PdeConfig::sponge_width</a>, <a class="el" href="quantum__sim_8h_source.html#l00069">QuantumSim::valid</a>, <a class="el" href="validation_8c_source.html#l00128">validation_check_params()</a>, <a class="el" href="validation_8c_source.html#l00155">validation_clamp_params()</a>, <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>, and <a class="el" href="pde__solver_8h_source.html#l00019">PdeConfig::width</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00180">quantum_sim_create()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00201">quantum_sim_create()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>.</p>
 
 </div>
 </div>
@@ -370,11 +372,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00227">227</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00248">248</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="detector__screen_8c_source.html#l00048">detector_screen_destroy()</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00124">pde_solver_destroy()</a>, <a class="el" href="quantum__sim_8c_source.html#l00227">quantum_sim_destroy()</a>, <a class="el" href="sampler_8c_source.html#l00088">sampler_cdf_destroy()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="detector__screen_8c_source.html#l00048">detector_screen_destroy()</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00124">pde_solver_destroy()</a>, <a class="el" href="quantum__sim_8c_source.html#l00248">quantum_sim_destroy()</a>, <a class="el" href="sampler_8c_source.html#l00088">sampler_cdf_destroy()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="quantum__sim_8c_source.html#l00185">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00227">quantum_sim_destroy()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, <a class="el" href="quantum__sim_8c_source.html#l00206">quantum_sim_create_with_config()</a>, <a class="el" href="quantum__sim_8c_source.html#l00248">quantum_sim_destroy()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>
@@ -402,11 +404,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if valid, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00237">237</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00258">258</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="detector__screen_8c_source.html#l00056">detector_screen_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00132">pde_solver_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="sampler_8c_source.html#l00099">sampler_cdf_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, and <a class="el" href="quantum__sim_8h_source.html#l00068">QuantumSim::valid</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00061">QuantumSim::cdf</a>, <a class="el" href="detector__screen_8c_source.html#l00056">detector_screen_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00132">pde_solver_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="sampler_8c_source.html#l00099">sampler_cdf_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, and <a class="el" href="quantum__sim_8h_source.html#l00069">QuantumSim::valid</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00067">gui_controls_apply_draft()</a>, <a class="el" href="gui__controls_8c_source.html#l00088">gui_controls_apply_preset()</a>, <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, <a class="el" href="gui__controls_8c_source.html#l00045">gui_controls_create()</a>, <a class="el" href="gui__controls_8c_source.html#l00396">gui_controls_draw()</a>, <a class="el" href="gui__controls_8c_source.html#l00181">gui_controls_execute_action()</a>, <a class="el" href="gui__controls_8c_source.html#l00224">gui_controls_handle_shortcuts()</a>, <a class="el" href="gui__controls_8c_source.html#l00134">gui_controls_sanitize_draft()</a>, <a class="el" href="gui__controls_8c_source.html#l00059">gui_controls_sync_from_sim()</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_active_particle_count()</a>, <a class="el" href="quantum__sim_8c_source.html#l00356">quantum_sim_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00347">quantum_sim_fringe_spacing_m()</a>, <a class="el" href="quantum__sim_8c_source.html#l00328">quantum_sim_get_analytical_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00340">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00270">quantum_sim_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00245">quantum_sim_set_params()</a>, <a class="el" href="quantum__sim_8c_source.html#l00283">quantum_sim_set_paused()</a>, <a class="el" href="quantum__sim_8c_source.html#l00318">quantum_sim_step()</a>, <a class="el" href="quantum__sim_8c_source.html#l00290">quantum_sim_step_once()</a>, <a class="el" href="quantum__sim_8c_source.html#l00363">quantum_sim_total_hits()</a>, <a class="el" href="renderer__3d_8c_source.html#l00290">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00174">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00444">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00559">renderer_3d_draw_overlay()</a>, <a class="el" href="renderer__3d_8c_source.html#l00395">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00472">renderer_3d_draw_scene()</a>, <a class="el" href="renderer__3d_8c_source.html#l00239">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00330">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00090">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00083">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00110">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>, <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00067">gui_controls_apply_draft()</a>, <a class="el" href="gui__controls_8c_source.html#l00088">gui_controls_apply_preset()</a>, <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, <a class="el" href="gui__controls_8c_source.html#l00045">gui_controls_create()</a>, <a class="el" href="gui__controls_8c_source.html#l00430">gui_controls_draw()</a>, <a class="el" href="gui__controls_8c_source.html#l00185">gui_controls_execute_action()</a>, <a class="el" href="gui__controls_8c_source.html#l00228">gui_controls_handle_shortcuts()</a>, <a class="el" href="gui__controls_8c_source.html#l00134">gui_controls_sanitize_draft()</a>, <a class="el" href="gui__controls_8c_source.html#l00059">gui_controls_sync_from_sim()</a>, <a class="el" href="quantum__sim_8c_source.html#l00414">quantum_sim_active_particle_count()</a>, <a class="el" href="quantum__sim_8c_source.html#l00400">quantum_sim_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00391">quantum_sim_fringe_spacing_m()</a>, <a class="el" href="quantum__sim_8c_source.html#l00358">quantum_sim_get_analytical_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00384">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_get_wave_screen_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00292">quantum_sim_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00266">quantum_sim_set_params()</a>, <a class="el" href="quantum__sim_8c_source.html#l00306">quantum_sim_set_paused()</a>, <a class="el" href="quantum__sim_8c_source.html#l00348">quantum_sim_step()</a>, <a class="el" href="quantum__sim_8c_source.html#l00313">quantum_sim_step_once()</a>, <a class="el" href="quantum__sim_8c_source.html#l00407">quantum_sim_total_hits()</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00254">renderer_3d_draw_electron_gun()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, <a class="el" href="renderer__3d_8c_source.html#l00886">renderer_3d_draw_overlay()</a>, <a class="el" href="renderer__3d_8c_source.html#l00628">renderer_3d_draw_particles()</a>, <a class="el" href="renderer__3d_8c_source.html#l00719">renderer_3d_draw_scene()</a>, <a class="el" href="renderer__3d_8c_source.html#l00353">renderer_3d_draw_slit_barrier()</a>, <a class="el" href="renderer__3d_8c_source.html#l00517">renderer_3d_draw_wave_field()</a>, <a class="el" href="renderer__3d_8c_source.html#l00113">renderer_3d_map_screen_y()</a>, <a class="el" href="renderer__3d_8c_source.html#l00153">renderer_3d_quantum_eraser_reference()</a>, <a class="el" href="renderer__3d_8c_source.html#l00106">renderer_3d_screen_x()</a>, <a class="el" href="renderer__3d_8c_source.html#l00140">renderer_3d_slit_half_sep_world()</a>, <a class="el" href="renderer__3d_8c_source.html#l00133">renderer_3d_slit_width_world()</a>, <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>, <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>
@@ -439,11 +441,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_validation_result.html" title="Validation outcome containing status flag, error code, and UI-ready message.">ValidationResult</a> indicating acceptance or rejection reason. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00245">245</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00266">266</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00056">QuantumSim::last_validation</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00270">quantum_sim_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00245">quantum_sim_set_params()</a>, <a class="el" href="validation_8h_source.html#l00053">SimParams::screen_distance_m</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::slit_mode</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::slit_separation_um</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_width_um</a>, <a class="el" href="validation_8h_source.html#l00080">ValidationResult::valid</a>, <a class="el" href="validation_8c_source.html#l00130">validation_check_params()</a>, and <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>.</p>
+<p class="reference">References <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00056">QuantumSim::last_validation</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00292">quantum_sim_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00266">quantum_sim_set_params()</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::screen_distance_m</a>, <a class="el" href="validation_8h_source.html#l00054">SimParams::slit_mode</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_separation_um</a>, <a class="el" href="validation_8h_source.html#l00050">SimParams::slit_width_um</a>, <a class="el" href="validation_8h_source.html#l00079">ValidationResult::valid</a>, <a class="el" href="validation_8c_source.html#l00128">validation_check_params()</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00067">gui_controls_apply_draft()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00245">quantum_sim_set_params()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00067">gui_controls_apply_draft()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00266">quantum_sim_set_params()</a>.</p>
 
 </div>
 </div>
@@ -470,11 +472,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00270">270</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00292">292</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00067">detector_screen_reset()</a>, <a class="el" href="quantum__sim_8h_source.html#l00066">QuantumSim::elapsed_time</a>, <a class="el" href="quantum__sim_8h_source.html#l00064">QuantumSim::emission_accumulator</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00141">pde_solver_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00270">quantum_sim_reset()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
+<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00067">detector_screen_reset()</a>, <a class="el" href="quantum__sim_8h_source.html#l00067">QuantumSim::elapsed_time</a>, <a class="el" href="quantum__sim_8h_source.html#l00064">QuantumSim::emission_accumulator</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00141">pde_solver_reset()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00292">quantum_sim_reset()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, and <a class="el" href="quantum__sim_8h_source.html#l00066">QuantumSim::wave_screen_exposure</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00181">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00270">quantum_sim_reset()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00245">quantum_sim_set_params()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00185">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00292">quantum_sim_reset()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00266">quantum_sim_set_params()</a>.</p>
 
 </div>
 </div>
@@ -506,11 +508,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00283">283</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00306">306</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00067">QuantumSim::paused</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00283">quantum_sim_set_paused()</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00068">QuantumSim::paused</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00306">quantum_sim_set_paused()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00181">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00283">quantum_sim_set_paused()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00185">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00306">quantum_sim_set_paused()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
 
 </div>
 </div>
@@ -543,11 +545,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if valid and processed (including when paused), false on invalid sim or bad dt. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00318">318</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00348">348</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00067">QuantumSim::paused</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00318">quantum_sim_step()</a>, <a class="el" href="quantum__sim_8c_source.html#l00290">quantum_sim_step_once()</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00068">QuantumSim::paused</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00348">quantum_sim_step()</a>, <a class="el" href="quantum__sim_8c_source.html#l00313">quantum_sim_step_once()</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00318">quantum_sim_step()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8c_source.html#l00019">main()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00348">quantum_sim_step()</a>.</p>
 
 </div>
 </div>
@@ -580,11 +582,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if stepped, false on invalid sim or bad dt. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00290">290</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00313">313</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00109">detector_screen_tick_hits()</a>, <a class="el" href="validation_8h_source.html#l00056">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00066">QuantumSim::elapsed_time</a>, <a class="el" href="quantum__sim_8h_source.html#l00064">QuantumSim::emission_accumulator</a>, <a class="el" href="validation_8h_source.html#l00054">SimParams::emission_rate</a>, <a class="el" href="quantum__sim_8h_source.html#l00065">QuantumSim::initial_wave_norm</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00250">pde_solver_step()</a>, <a class="el" href="pde__solver_8c_source.html#l00300">pde_solver_total_probability()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00290">quantum_sim_step_once()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="validation_8h_source.html#l00042">SIM_MODE_PARTICLE</a>, <a class="el" href="validation_8h_source.html#l00041">SIM_MODE_WAVE</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00109">detector_screen_tick_hits()</a>, <a class="el" href="validation_8h_source.html#l00055">SimParams::display_mode</a>, <a class="el" href="quantum__sim_8h_source.html#l00067">QuantumSim::elapsed_time</a>, <a class="el" href="quantum__sim_8h_source.html#l00064">QuantumSim::emission_accumulator</a>, <a class="el" href="validation_8h_source.html#l00053">SimParams::emission_rate</a>, <a class="el" href="quantum__sim_8h_source.html#l00065">QuantumSim::initial_wave_norm</a>, <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8h_source.html#l00058">QuantumSim::pde</a>, <a class="el" href="pde__solver_8c_source.html#l00250">pde_solver_step()</a>, <a class="el" href="pde__solver_8c_source.html#l00300">pde_solver_total_probability()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00313">quantum_sim_step_once()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, <a class="el" href="quantum__sim_8c_source.html#l00017">SIM_MAX_PDE_SUBSTEPS</a>, <a class="el" href="validation_8h_source.html#l00041">SIM_MODE_WAVE</a>, <a class="el" href="quantum__sim_8c_source.html#l00015">SIM_PDE_SUBSTEPS_PER_SEC</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00181">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00318">quantum_sim_step()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00290">quantum_sim_step_once()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00185">gui_controls_execute_action()</a>, <a class="el" href="quantum__sim_8c_source.html#l00348">quantum_sim_step()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00313">quantum_sim_step_once()</a>.</p>
 
 </div>
 </div>
@@ -623,11 +625,54 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if copied successfully, false on invalid pointer or length mismatch. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00328">328</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00358">358</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00062">QuantumSim::analytical_profile</a>, <a class="el" href="quantum__sim_8c_source.html#l00328">quantum_sim_get_analytical_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00062">QuantumSim::analytical_profile</a>, <a class="el" href="quantum__sim_8c_source.html#l00358">quantum_sim_get_analytical_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00328">quantum_sim_get_analytical_profile()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00358">quantum_sim_get_analytical_profile()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
+
+</div>
+</div>
+<a id="add3d00d6cbf43562a5520d33223b68b9" name="add3d00d6cbf43562a5520d33223b68b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add3d00d6cbf43562a5520d33223b68b9">&#9670;&#160;</a></span>quantum_sim_get_wave_screen_profile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool quantum_sim_get_wave_screen_profile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="struct_quantum_sim.html">QuantumSim</a> *</td>          <td class="paramname"><span class="paramname"><em>sim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float *</td>          <td class="paramname"><span class="paramname"><em>out_profile</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>out_len</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copies the live wave intensity pattern projected onto the detector screen in Wave mode. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sim</td><td>Pointer to a valid <a class="el" href="struct_quantum_sim.html" title="Complete Layer 2 simulation state combining wave PDE and particle accumulation.">QuantumSim</a>. </td></tr>
+    <tr><td class="paramname">out_profile</td><td>Destination buffer of length QUANTUM_SIM_PROFILE_BINS. </td></tr>
+    <tr><td class="paramname">out_len</td><td>Length of out_profile (must equal QUANTUM_SIM_PROFILE_BINS). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if copied successfully, false on invalid pointer or length mismatch. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00370">370</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00062">QuantumSim::analytical_profile</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_get_wave_screen_profile()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8h_source.html#l00020">QUANTUM_SIM_PROFILE_BINS</a>, and <a class="el" href="quantum__sim_8h_source.html#l00066">QuantumSim::wave_screen_exposure</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_get_wave_screen_profile()</a>, and <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>.</p>
 
 </div>
 </div>
@@ -666,11 +711,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if copied successfully, false on invalid pointer or length mismatch. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00340">340</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00384">384</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00118">detector_screen_normalized_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00340">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
+<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00118">detector_screen_normalized_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00384">quantum_sim_get_histogram()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00340">quantum_sim_get_histogram()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="quantum__sim_8c_source.html#l00384">quantum_sim_get_histogram()</a>, <a class="el" href="renderer__3d_8c_source.html#l00443">renderer_3d_draw_detector_screen()</a>, <a class="el" href="renderer__3d_8c_source.html#l00677">renderer_3d_draw_hit_markers()</a>, and <a class="el" href="screenshot_8c_source.html#l00139">ui_screenshot_export_headless_png()</a>.</p>
 
 </div>
 </div>
@@ -698,11 +743,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Fringe spacing in meters, or 0.0f if sim is invalid. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00347">347</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00391">391</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00347">quantum_sim_fringe_spacing_m()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="validation_8h_source.html#l00053">SimParams::screen_distance_m</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::slit_separation_um</a>, <a class="el" href="wave__math_8c_source.html#l00090">wave_fringe_spacing()</a>, and <a class="el" href="validation_8h_source.html#l00050">SimParams::wavelength_nm</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00055">QuantumSim::params</a>, <a class="el" href="quantum__sim_8c_source.html#l00391">quantum_sim_fringe_spacing_m()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="validation_8h_source.html#l00052">SimParams::screen_distance_m</a>, <a class="el" href="validation_8h_source.html#l00051">SimParams::slit_separation_um</a>, <a class="el" href="wave__math_8c_source.html#l00090">wave_fringe_spacing()</a>, and <a class="el" href="validation_8h_source.html#l00049">SimParams::wavelength_nm</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00347">quantum_sim_fringe_spacing_m()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00391">quantum_sim_fringe_spacing_m()</a>.</p>
 
 </div>
 </div>
@@ -730,11 +775,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Contrast ratio in [0.0f, 1.0f], or 0.0f if sim is invalid. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00356">356</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00400">400</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00137">detector_screen_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00356">quantum_sim_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
+<p class="reference">References <a class="el" href="detector__screen_8c_source.html#l00137">detector_screen_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00400">quantum_sim_fringe_contrast()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00356">quantum_sim_fringe_contrast()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00400">quantum_sim_fringe_contrast()</a>.</p>
 
 </div>
 </div>
@@ -762,11 +807,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Total hit count, or 0 if sim is invalid. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00363">363</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00407">407</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00363">quantum_sim_total_hits()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, and <a class="el" href="detector__screen_8h_source.html#l00029">DetectorScreen::total_hits</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, <a class="el" href="quantum__sim_8c_source.html#l00407">quantum_sim_total_hits()</a>, <a class="el" href="quantum__sim_8h_source.html#l00059">QuantumSim::screen</a>, and <a class="el" href="detector__screen_8h_source.html#l00029">DetectorScreen::total_hits</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00363">quantum_sim_total_hits()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00407">quantum_sim_total_hits()</a>.</p>
 
 </div>
 </div>
@@ -794,11 +839,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Active in-flight particle count, or 0 if sim is invalid. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00370">370</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="quantum__sim_8c_source.html#l00414">414</a> of file <a class="el" href="quantum__sim_8c_source.html">quantum_sim.c</a>.</p>
 
-<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00043">SimParticle::active</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_active_particle_count()</a>, <a class="el" href="quantum__sim_8c_source.html#l00237">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00023">QUANTUM_SIM_MAX_ACTIVE_PARTICLES</a>.</p>
+<p class="reference">References <a class="el" href="quantum__sim_8h_source.html#l00043">SimParticle::active</a>, <a class="el" href="quantum__sim_8h_source.html#l00063">QuantumSim::particles</a>, <a class="el" href="quantum__sim_8c_source.html#l00414">quantum_sim_active_particle_count()</a>, <a class="el" href="quantum__sim_8c_source.html#l00258">quantum_sim_is_valid()</a>, and <a class="el" href="quantum__sim_8h_source.html#l00023">QUANTUM_SIM_MAX_ACTIVE_PARTICLES</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00370">quantum_sim_active_particle_count()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gui__controls_8c_source.html#l00152">gui_controls_collect_telemetry()</a>, and <a class="el" href="quantum__sim_8c_source.html#l00414">quantum_sim_active_particle_count()</a>.</p>
 
 </div>
 </div>

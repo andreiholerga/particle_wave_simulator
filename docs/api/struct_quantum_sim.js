@@ -11,6 +11,7 @@ var struct_quantum_sim =
     [ "particles", "struct_quantum_sim.html#af8c150b1e5682483a9d957633ecd33f1", null ],
     [ "emission_accumulator", "struct_quantum_sim.html#af01451efbe4c70884d6f6a7cf5c3210b", null ],
     [ "initial_wave_norm", "struct_quantum_sim.html#a70dee02ce4232fa5abcc0a4e4e881ecb", null ],
+    [ "wave_screen_exposure", "struct_quantum_sim.html#afd8aaa75e386975dde56fcd03f965408", null ],
     [ "elapsed_time", "struct_quantum_sim.html#a9c7cafaaf1190e74626fe5ca6bb0bbd3", null ],
     [ "paused", "struct_quantum_sim.html#a33bac77a039716e73763b106b9c4f262", null ],
     [ "valid", "struct_quantum_sim.html#a77ff23a3b6789c0bf37371a9138338f0", null ]

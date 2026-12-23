@@ -1,8 +1,8 @@
 # Double-Slit Wave-Particle Simulator
 
-An interactive 3D C99 desktop laboratory illustrating **quantum wave-particle duality**, **Fraunhofer single/double-slit diffraction**, and **which-way observer collapse**, built with a strict 3-tier layered architecture, custom from-scratch math & PDE frameworks, full input validation, `100.00%` line / `99.86%` branch coverage, Doxygen API documentation, and Raylib/raygui 3D visualization.
+An interactive 3D C99 desktop laboratory illustrating **quantum wave-particle duality**, **Fraunhofer single/double-slit diffraction**, and **which-way observer collapse**, built with a strict 3-tier layered architecture, custom from-scratch math & PDE frameworks, full input validation, `100.00%` line / `99.87%` branch coverage, Doxygen API documentation, and Raylib/raygui 3D visualization.
 
-![3D Wave Heightfield & Hybrid Interference](docs/screenshots/01_3d_wave.png)
+![3D Wave Heightfield & Screen Interference Fringes](docs/screenshots/01_3d_wave.png)
 
 ---
 
@@ -100,7 +100,7 @@ ctest --test-dir build --output-on-failure -V
 
 ## Code Coverage (`>=99%` on `math_lib` & `services_lib`)
 
-Verified offline with AppleClang + `llvm-cov`: **`100.00%` lines (1510/1510)**, **`100.00%` functions (141/141)**, **`100.00%` regions (1230/1230)**, and **`99.86%` branches (723/724)**.
+Verified offline with AppleClang + `llvm-cov`: **`100.00%` lines (1544/1544)**, **`100.00%` functions (143/143)**, **`100.00%` regions (1267/1267)**, and **`99.87%` branches (743/744)**.
 
 ```bash
 # Configure an instrumented build (for offline runs, pass -DFETCHCONTENT_SOURCE_DIR_* from build/_deps/)

@@ -38,6 +38,8 @@ typedef enum {
 typedef struct {
     size_t total_hits;               /**< Total particle hits accumulated on detector screen. */
     size_t active_particles;         /**< Number of particles currently in flight. */
+    float wave_screen_exposure;      /**< Detector screen wave illumination factor in [0.0f, 1.0f]. */
+    SimDisplayMode display_mode;     /**< Active mutually exclusive mode (Wave or Particle). */
     float fringe_spacing_mm;         /**< Theoretical fringe spacing (lambda * L / d) in mm. */
     float fringe_contrast;           /**< Michelson fringe contrast ratio in [0.0f, 1.0f]. */
     float elapsed_time;              /**< Accumulated simulation time in seconds. */

@@ -72,6 +72,17 @@ static void test_intensity_color_map(void) {
     TEST_ASSERT_EQUAL_UINT8(255, peak.r);
     TEST_ASSERT_EQUAL_UINT8(255, peak.g);
     TEST_ASSERT_EQUAL_UINT8(255, peak.b);
+
+    /* Screen band color preserves clear brightness steps from dark -> dim -> medium -> peak */
+    Color s_zero = renderer_3d_screen_band_color(0.0f, tint);
+    Color s_nan = renderer_3d_screen_band_color(NAN, tint);
+    Color s_dim = renderer_3d_screen_band_color(0.20f, tint);
+    Color s_mid = renderer_3d_screen_band_color(0.55f, tint);
+    Color s_peak = renderer_3d_screen_band_color(1.0f, tint);
+    TEST_ASSERT_EQUAL_UINT8(s_zero.g, s_nan.g);
+    TEST_ASSERT_TRUE(s_dim.g > s_zero.g);
+    TEST_ASSERT_TRUE(s_mid.g > s_dim.g + 60U);
+    TEST_ASSERT_TRUE(s_peak.r > s_mid.r + 120U);
 }
 
 static void test_screen_y_and_slit_mapping(void) {

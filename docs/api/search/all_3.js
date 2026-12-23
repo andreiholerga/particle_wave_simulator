@@ -16,7 +16,7 @@ var searchData=
   ['detectorhit_13',['DetectorHit',['../struct_detector_hit.html',1,'']]],
   ['detectorscreen_14',['DetectorScreen',['../struct_detector_screen.html',1,'']]],
   ['diffusion_15',['diffusion',['../struct_pde_config.html#ad0b1c9d8381787b69e4105623d3e9fe5',1,'PdeConfig::diffusion'],['../struct_pde_solver.html#ab863f3aafffe529a8f4a7207430811ae',1,'PdeSolver::diffusion']]],
-  ['display_5fmode_16',['display_mode',['../struct_sim_params.html#afe3ab4a2bae235974e26547cfdad986a',1,'SimParams']]],
+  ['display_5fmode_16',['display_mode',['../struct_sim_params.html#afe3ab4a2bae235974e26547cfdad986a',1,'SimParams::display_mode'],['../struct_gui_telemetry.html#ada4ae9106ba85f6f98b37813e7cbab2b',1,'GuiTelemetry::display_mode']]],
   ['distance_17',['distance',['../struct_lab_camera_controller.html#abd64b054207f5e285c1e75fb921504e9',1,'LabCameraController']]],
   ['divide_5fcomplex_18',['divide_complex',['../complex_8h.html#a0a013caee0ffed73ce05793bfc827065',1,'divide_complex(Complex a, Complex b):&#160;complex.c'],['../complex_8c.html#a0a013caee0ffed73ce05793bfc827065',1,'divide_complex(Complex a, Complex b):&#160;complex.c']]],
   ['draft_5fparams_19',['draft_params',['../struct_gui_controls_state.html#a9bfb6a60e95d1c473cc637a1a0cccb18',1,'GuiControlsState']]],

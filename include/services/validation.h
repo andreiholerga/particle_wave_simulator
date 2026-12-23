@@ -35,25 +35,24 @@
 #define SIM_MAX_EMISSION_RATE 2000.0f
 
 /**
- * @brief Simulation visualization / physics duality mode.
+ * @brief Simulation physics mode (mutually exclusive: wave OR particle).
  */
 typedef enum {
-    SIM_MODE_WAVE = 0,     /**< Continuous wave field evolution only. */
-    SIM_MODE_PARTICLE = 1, /**< Discrete particle emission and hits only. */
-    SIM_MODE_HYBRID = 2    /**< Simultaneous wave field and particle hits. */
+    SIM_MODE_WAVE = 0,    /**< Continuous 2D wave PDE evolution and wave screen intensity only. */
+    SIM_MODE_PARTICLE = 1 /**< Discrete particle emission and phosphor accumulation only. */
 } SimDisplayMode;
 
 /**
  * @brief Complete user-configurable simulation parameter set.
  */
 typedef struct {
-    float wavelength_nm;      /**< Light/electron de Broglie wavelength in nm. */
-    float slit_width_um;      /**< Individual slit width in micrometers. */
-    float slit_separation_um; /**< Center-to-center slit separation in micrometers. */
-    float screen_distance_m;  /**< Distance from slit barrier to detector screen in meters. */
-    float emission_rate;      /**< Particle emission rate in particles/sec. */
-    WaveSlitMode slit_mode;   /**< Single-slit, double-slit, or which-way observer mode. */
-    SimDisplayMode display_mode; /**< Wave, particle, or hybrid visualization mode. */
+    float wavelength_nm;         /**< Light/electron de Broglie wavelength in nm. */
+    float slit_width_um;         /**< Individual slit width in micrometers. */
+    float slit_separation_um;    /**< Center-to-center slit separation in micrometers. */
+    float screen_distance_m;     /**< Distance from slit barrier to detector screen in meters. */
+    float emission_rate;         /**< Particle emission rate in particles/sec. */
+    WaveSlitMode slit_mode;      /**< Single-slit, double-slit, or which-way observer mode. */
+    SimDisplayMode display_mode; /**< Mutually exclusive wave or particle simulation mode. */
 } SimParams;
 
 /**

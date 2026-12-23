@@ -22,7 +22,7 @@ static SimParams make_preset_params(int preset_index) {
         p.screen_distance_m = 1.5f;
         p.emission_rate = 160.0f;
         p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_PARTICLE;
     } else if (preset_index == 1) {
         p.wavelength_nm = 520.0f;
         p.slit_width_um = 35.0f;
@@ -30,7 +30,7 @@ static SimParams make_preset_params(int preset_index) {
         p.screen_distance_m = 1.8f;
         p.emission_rate = 140.0f;
         p.slit_mode = WAVE_MODE_SINGLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_PARTICLE;
     } else if (preset_index == 2) {
         p.wavelength_nm = 550.0f;
         p.slit_width_um = 20.0f;
@@ -38,7 +38,7 @@ static SimParams make_preset_params(int preset_index) {
         p.screen_distance_m = 1.5f;
         p.emission_rate = 180.0f;
         p.slit_mode = WAVE_MODE_WHICH_WAY;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_PARTICLE;
     } else {
         p.wavelength_nm = 380.0f;
         p.slit_width_um = 15.0f;
@@ -46,7 +46,7 @@ static SimParams make_preset_params(int preset_index) {
         p.screen_distance_m = 2.2f;
         p.emission_rate = 240.0f;
         p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_PARTICLE;
     }
     return p;
 }
@@ -147,7 +147,7 @@ static void test_observer_collapse_vs_interference_contrast_ratio(void) {
     SimParams base = make_preset_params(0);
     base.slit_separation_um = 120.0f;
     base.emission_rate = 1600.0f;
-    base.display_mode = SIM_MODE_HYBRID;
+    base.display_mode = SIM_MODE_PARTICLE;
 
     QuantumSim sim = quantum_sim_create(98765ULL);
     TEST_ASSERT_TRUE(quantum_sim_is_valid(&sim));
@@ -200,7 +200,7 @@ static void test_extreme_boundary_inputs_and_recovery(void) {
     min_p.screen_distance_m = SIM_MIN_SCREEN_DISTANCE_M;
     min_p.emission_rate = SIM_MIN_EMISSION_RATE;
     min_p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-    min_p.display_mode = SIM_MODE_HYBRID;
+    min_p.display_mode = SIM_MODE_WAVE;
     TEST_ASSERT_TRUE(validation_check_params(&min_p).valid);
 
     QuantumSimConfig cfg = quantum_sim_default_config(1111ULL);
@@ -220,7 +220,7 @@ static void test_extreme_boundary_inputs_and_recovery(void) {
     max_p.screen_distance_m = SIM_MAX_SCREEN_DISTANCE_M;
     max_p.emission_rate = SIM_MAX_EMISSION_RATE;
     max_p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-    max_p.display_mode = SIM_MODE_HYBRID;
+    max_p.display_mode = SIM_MODE_PARTICLE;
     TEST_ASSERT_TRUE(quantum_sim_set_params(&sim, &max_p).valid);
     for (int i = 0; i < 150; ++i) {
         TEST_ASSERT_TRUE(quantum_sim_step(&sim, 0.03f));

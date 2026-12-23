@@ -99,7 +99,7 @@ bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int pre
         p.screen_distance_m = 1.5f;
         p.emission_rate = 160.0f;
         p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_WAVE;
     } else if (preset_index == 1) {
         p.wavelength_nm = 520.0f;
         p.slit_width_um = 35.0f;
@@ -107,7 +107,7 @@ bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int pre
         p.screen_distance_m = 1.8f;
         p.emission_rate = 140.0f;
         p.slit_mode = WAVE_MODE_SINGLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_WAVE;
     } else if (preset_index == 2) {
         p.wavelength_nm = 550.0f;
         p.slit_width_um = 20.0f;
@@ -115,7 +115,7 @@ bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int pre
         p.screen_distance_m = 1.5f;
         p.emission_rate = 180.0f;
         p.slit_mode = WAVE_MODE_WHICH_WAY;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_PARTICLE;
     } else {
         p.wavelength_nm = 380.0f;
         p.slit_width_um = 15.0f;
@@ -123,7 +123,7 @@ bool gui_controls_apply_preset(GuiControlsState *state, QuantumSim *sim, int pre
         p.screen_distance_m = 2.2f;
         p.emission_rate = 240.0f;
         p.slit_mode = WAVE_MODE_DOUBLE_SLIT;
-        p.display_mode = SIM_MODE_HYBRID;
+        p.display_mode = SIM_MODE_WAVE;
     }
 
     state->draft_params = p;
@@ -154,6 +154,8 @@ GuiTelemetry gui_controls_collect_telemetry(const GuiControlsState *state,
     GuiTelemetry tel;
     tel.total_hits = 0U;
     tel.active_particles = 0U;
+    tel.wave_screen_exposure = 0.0f;
+    tel.display_mode = SIM_MODE_WAVE;
     tel.fringe_spacing_mm = 0.0f;
     tel.fringe_contrast = 0.0f;
     tel.elapsed_time = 0.0f;
@@ -167,6 +169,8 @@ GuiTelemetry gui_controls_collect_telemetry(const GuiControlsState *state,
 
     tel.total_hits = quantum_sim_total_hits(sim);
     tel.active_particles = quantum_sim_active_particle_count(sim);
+    tel.wave_screen_exposure = sim->wave_screen_exposure;
+    tel.display_mode = sim->params.display_mode;
     tel.fringe_spacing_mm = quantum_sim_fringe_spacing_m(sim) * 1000.0f;
     tel.fringe_contrast = quantum_sim_fringe_contrast(sim);
     tel.elapsed_time = sim->elapsed_time;
@@ -348,16 +352,28 @@ static void draw_telemetry_box(const GuiControlsState *state,
              "State: %s  |  t=%.1fs",
              tel.paused ? "PAUSED" : "RUNNING",
              tel.elapsed_time);
-    snprintf(line2,
-             sizeof(line2),
-             "Particles: %zu hits (%zu active)",
-             tel.total_hits,
-             tel.active_particles);
-    snprintf(line3,
-             sizeof(line3),
-             "dy=lL/d: %.2f mm  |  V: %.2f",
-             tel.fringe_spacing_mm,
-             tel.fringe_contrast);
+    if (tel.display_mode == SIM_MODE_WAVE) {
+        int exp_pct = (int)(tel.wave_screen_exposure * 100.0f + 0.5f);
+        snprintf(line2,
+                 sizeof(line2),
+                 "Mode: WAVE  |  Screen: %d%%",
+                 exp_pct);
+        snprintf(line3,
+                 sizeof(line3),
+                 "dy=lL/d: %.2f mm  |  Wave Only",
+                 tel.fringe_spacing_mm);
+    } else {
+        snprintf(line2,
+                 sizeof(line2),
+                 "Particles: %zu hits (%zu active)",
+                 tel.total_hits,
+                 tel.active_particles);
+        snprintf(line3,
+                 sizeof(line3),
+                 "dy=lL/d: %.2f mm  |  V: %.2f",
+                 tel.fringe_spacing_mm,
+                 tel.fringe_contrast);
+    }
 
     Color state_col = tel.paused
         ? (Color){255, 212, 118, 255}
@@ -511,9 +527,9 @@ void gui_controls_draw(GuiControlsState *state,
     }
 
     cursor_y += 41.0f;
-    static const char *const k_disp_labels[3] = {"Wave", "Particle", "Hybrid"};
+    static const char *const k_disp_labels[2] = {"Wave", "Particle"};
     int disp_pick = draw_mode_row(
-        inner_x, cursor_y, inner_w, "Physics View", k_disp_labels, 3, (int)state->draft_params.display_mode);
+        inner_x, cursor_y, inner_w, "Physics Mode", k_disp_labels, 2, (int)state->draft_params.display_mode);
     if (disp_pick >= 0 && disp_pick != (int)state->draft_params.display_mode) {
         state->draft_params.display_mode = (SimDisplayMode)disp_pick;
         state->active_preset = -1;

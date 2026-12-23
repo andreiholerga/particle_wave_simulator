@@ -11,6 +11,10 @@
 #define SIM_PI 3.14159265358979323846f
 /** @brief Normalized laboratory particle flight speed from gun to detector screen. */
 #define SIM_PARTICLE_FLIGHT_SPEED 2.5f
+/** @brief Number of RK4 PDE substeps per simulated second for smooth real-time propagation. */
+#define SIM_PDE_SUBSTEPS_PER_SEC 360.0f
+/** @brief Upper bound on RK4 PDE substeps per step_once call. */
+#define SIM_MAX_PDE_SUBSTEPS 12U
 
 static void params_to_si(const SimParams *p,
                          float *out_lambda_m,
@@ -27,9 +31,9 @@ static void seed_incident_wave(QuantumSim *sim) {
     float wavelength_cells = 3.2f + t_lambda * 4.8f;
     float kx = (2.0f * SIM_PI) / wavelength_cells;
 
-    float center_x = (float)sim->pde.width * 0.22f * sim->pde.dx;
+    float center_x = (float)sim->pde.width * 0.24f * sim->pde.dx;
     float center_y = ((float)(sim->pde.height - 1) * 0.5f) * sim->pde.dx;
-    float sigma = (float)sim->pde.height * 0.18f * sim->pde.dx;
+    float sigma = (float)sim->pde.height * 0.20f * sim->pde.dx;
 
     pde_solver_seed_wavepacket(&sim->pde,
                                vec2_create(center_x, center_y),
@@ -45,14 +49,14 @@ static void configure_pde_barrier(QuantumSim *sim) {
 
     float t_w = (sim->params.slit_width_um - SIM_MIN_SLIT_WIDTH_UM) /
                 (SIM_MAX_SLIT_WIDTH_UM - SIM_MIN_SLIT_WIDTH_UM);
-    size_t slit_w_cells = 2 + (size_t)(t_w * (float)(usable_h / 6));
+    size_t slit_w_cells = 3 + (size_t)(t_w * (float)(usable_h / 5));
     if (slit_w_cells >= usable_h / 3) {
         slit_w_cells = usable_h / 3;
     }
 
     size_t barrier_x = (sim->pde.width * 45) / 100;
     if (sim->params.slit_mode == WAVE_MODE_SINGLE_SLIT) {
-        pde_solver_build_single_slit(&sim->pde, barrier_x, 2, slit_w_cells, 20.0f);
+        pde_solver_build_single_slit(&sim->pde, barrier_x, 1, slit_w_cells, 25.0f);
         return;
     }
 
@@ -61,7 +65,24 @@ static void configure_pde_barrier(QuantumSim *sim) {
     size_t min_sep = slit_w_cells + 2;
     size_t max_sep = usable_h - slit_w_cells - 2;
     size_t slit_sep_cells = min_sep + (size_t)(t_sep * (float)(max_sep - min_sep));
-    pde_solver_build_double_slit(&sim->pde, barrier_x, 2, slit_w_cells, slit_sep_cells, 20.0f);
+    pde_solver_build_double_slit(&sim->pde, barrier_x, 1, slit_w_cells, slit_sep_cells, 25.0f);
+}
+
+static void update_wave_screen_exposure(QuantumSim *sim, float dt) {
+    size_t det_x = sim->pde.width - sim->pde.sponge_width - 2U;
+    float edge_max = 0.0f;
+    for (size_t y = 0; y < sim->pde.height; ++y) {
+        float prob = abs_sq_complex(complex_grid_get(&sim->pde.psi, det_x, y));
+        if (prob > edge_max) {
+            edge_max = prob;
+        }
+    }
+    if (edge_max > 1e-4f) {
+        sim->wave_screen_exposure += dt * 1.8f;
+        if (sim->wave_screen_exposure > 1.0f) {
+            sim->wave_screen_exposure = 1.0f;
+        }
+    }
 }
 
 static void rebuild_analytical_and_cdf(QuantumSim *sim) {
@@ -257,7 +278,8 @@ ValidationResult quantum_sim_set_params(QuantumSim *sim, const SimParams *new_pa
         sim->params.slit_width_um != new_params->slit_width_um ||
         sim->params.slit_separation_um != new_params->slit_separation_um ||
         sim->params.screen_distance_m != new_params->screen_distance_m ||
-        sim->params.slit_mode != new_params->slit_mode;
+        sim->params.slit_mode != new_params->slit_mode ||
+        sim->params.display_mode != new_params->display_mode;
 
     sim->params = *new_params;
     if (physics_changed) {
@@ -274,6 +296,7 @@ void quantum_sim_reset(QuantumSim *sim) {
     detector_screen_reset(&sim->screen);
     memset(sim->particles, 0, sizeof(sim->particles));
     sim->emission_accumulator = 0.0f;
+    sim->wave_screen_exposure = 0.0f;
     sim->elapsed_time = 0.0f;
     pde_solver_reset(&sim->pde);
     configure_pde_barrier(sim);
@@ -294,15 +317,22 @@ bool quantum_sim_step_once(QuantumSim *sim, float dt) {
 
     sim->elapsed_time += dt;
 
-    if (sim->params.display_mode != SIM_MODE_PARTICLE) {
-        pde_solver_step(&sim->pde);
-        apply_which_way_decoherence(sim);
-        if (pde_solver_total_probability(&sim->pde) < 0.10f * sim->initial_wave_norm) {
-            seed_incident_wave(sim);
+    if (sim->params.display_mode == SIM_MODE_WAVE) {
+        size_t substeps = (size_t)(dt * SIM_PDE_SUBSTEPS_PER_SEC + 0.5f);
+        if (substeps < 1U) {
+            substeps = 1U;
+        } else if (substeps > SIM_MAX_PDE_SUBSTEPS) {
+            substeps = SIM_MAX_PDE_SUBSTEPS;
         }
-    }
-
-    if (sim->params.display_mode != SIM_MODE_WAVE) {
+        for (size_t s = 0; s < substeps; ++s) {
+            pde_solver_step(&sim->pde);
+            apply_which_way_decoherence(sim);
+            if (pde_solver_total_probability(&sim->pde) < 0.12f * sim->initial_wave_norm) {
+                seed_incident_wave(sim);
+            }
+        }
+        update_wave_screen_exposure(sim, dt);
+    } else {
         detector_screen_tick_hits(&sim->screen, dt);
         advance_particles(sim, dt);
         sim->emission_accumulator += sim->params.emission_rate * dt;
@@ -334,6 +364,20 @@ bool quantum_sim_get_analytical_profile(const QuantumSim *sim,
         return false;
     }
     memcpy(out_profile, sim->analytical_profile, sizeof(sim->analytical_profile));
+    return true;
+}
+
+bool quantum_sim_get_wave_screen_profile(const QuantumSim *sim,
+                                         float *out_profile,
+                                         size_t out_len) {
+    if (!quantum_sim_is_valid(sim) ||
+        out_profile == NULL ||
+        out_len != QUANTUM_SIM_PROFILE_BINS) {
+        return false;
+    }
+    for (size_t i = 0; i < QUANTUM_SIM_PROFILE_BINS; ++i) {
+        out_profile[i] = sim->analytical_profile[i] * sim->wave_screen_exposure;
+    }
     return true;
 }
 

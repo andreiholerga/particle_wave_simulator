@@ -125,8 +125,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('camera__contro
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a186d23323c7dee1fa47ae57e0326d7a7" id="r_a186d23323c7dee1fa47ae57e0326d7a7"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a186d23323c7dee1fa47ae57e0326d7a7">CAM_DEFAULT_YAW</a>&#160;&#160;&#160;0.48f</td></tr>
-<tr class="memdesc:a186d23323c7dee1fa47ae57e0326d7a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default horizontal camera orbit azimuth in radians.  <br /></td></tr>
+<tr class="memitem:a186d23323c7dee1fa47ae57e0326d7a7" id="r_a186d23323c7dee1fa47ae57e0326d7a7"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a186d23323c7dee1fa47ae57e0326d7a7">CAM_DEFAULT_YAW</a>&#160;&#160;&#160;-0.38f</td></tr>
+<tr class="memdesc:a186d23323c7dee1fa47ae57e0326d7a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default horizontal camera orbit azimuth in radians (front-3/4 view facing detector screen).  <br /></td></tr>
 <tr class="memitem:a58ed7b2889a0d47ee7bd960cc39457eb" id="r_a58ed7b2889a0d47ee7bd960cc39457eb"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a58ed7b2889a0d47ee7bd960cc39457eb">CAM_DEFAULT_PITCH</a>&#160;&#160;&#160;0.56f</td></tr>
 <tr class="memdesc:a58ed7b2889a0d47ee7bd960cc39457eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default vertical camera elevation angle in radians.  <br /></td></tr>
 <tr class="memitem:a1df7067e9ffbdaeee37b09da64e48ca6" id="r_a1df7067e9ffbdaeee37b09da64e48ca6"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a1df7067e9ffbdaeee37b09da64e48ca6">CAM_DEFAULT_DISTANCE</a>&#160;&#160;&#160;10.5f</td></tr>
@@ -138,6 +138,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:a2f676d8a0023bd47cb90f99aea00f27e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a camera controller initialized to the default 3/4 optical bench view.  <br /></td></tr>
 <tr class="memitem:a74e8a31c1e42173e628633ba82352818" id="r_a74e8a31c1e42173e628633ba82352818"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a74e8a31c1e42173e628633ba82352818">camera_controller_reset</a> (<a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *ctrl)</td></tr>
 <tr class="memdesc:a74e8a31c1e42173e628633ba82352818"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets camera orientation, zoom, target, and view mode to default 3D perspective.  <br /></td></tr>
+<tr class="memitem:acbeb72fc49c1664acbbe75873bcc916a" id="r_acbeb72fc49c1664acbbe75873bcc916a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acbeb72fc49c1664acbbe75873bcc916a">camera_controller_begin_smooth_reset</a> (<a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *ctrl)</td></tr>
+<tr class="memdesc:acbeb72fc49c1664acbbe75873bcc916a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a smooth cubic ease-out transition back to the default 3D camera pose.  <br /></td></tr>
+<tr class="memitem:ac335993963c93f0ed7c3a2e914d244dd" id="r_ac335993963c93f0ed7c3a2e914d244dd"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac335993963c93f0ed7c3a2e914d244dd">camera_controller_step_animation</a> (<a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *ctrl, float dt)</td></tr>
+<tr class="memdesc:ac335993963c93f0ed7c3a2e914d244dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances any active camera transition (such as smooth reset) by dt seconds.  <br /></td></tr>
 <tr class="memitem:a2522e69c628c877ad8d0f078ce667452" id="r_a2522e69c628c877ad8d0f078ce667452"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2522e69c628c877ad8d0f078ce667452">camera_controller_set_top_down</a> (<a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *ctrl, bool top_down)</td></tr>
 <tr class="memdesc:a2522e69c628c877ad8d0f078ce667452"><td class="mdescLeft">&#160;</td><td class="mdescRight">Toggles between 3D perspective orbit mode and 2D overhead top-down mode.  <br /></td></tr>
 <tr class="memitem:a558c4b9f0982fc654481a07d9c2b4790" id="r_a558c4b9f0982fc654481a07d9c2b4790"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a558c4b9f0982fc654481a07d9c2b4790">camera_controller_orbit</a> (<a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *ctrl, float delta_yaw, float delta_pitch, float delta_zoom)</td></tr>
@@ -159,12 +163,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define CAM_DEFAULT_YAW&#160;&#160;&#160;0.48f</td>
+          <td class="memname">#define CAM_DEFAULT_YAW&#160;&#160;&#160;-0.38f</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Default horizontal camera orbit azimuth in radians. </p>
+<p>Default horizontal camera orbit azimuth in radians (front-3/4 view facing detector screen). </p>
 
 <p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00012">12</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
@@ -233,9 +237,9 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00058">58</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00016">CAM_DEFAULT_DISTANCE</a>, <a class="el" href="camera__controller_8c_source.html#l00014">CAM_DEFAULT_PITCH</a>, <a class="el" href="camera__controller_8c_source.html#l00012">CAM_DEFAULT_YAW</a>, <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00026">LabCameraController::target</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>, and <a class="el" href="camera__controller_8h_source.html#l00027">LabCameraController::yaw_rad</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00016">CAM_DEFAULT_DISTANCE</a>, <a class="el" href="camera__controller_8c_source.html#l00014">CAM_DEFAULT_PITCH</a>, <a class="el" href="camera__controller_8c_source.html#l00012">CAM_DEFAULT_YAW</a>, <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, <a class="el" href="camera__controller_8h_source.html#l00031">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00034">LabCameraController::reset_elapsed</a>, <a class="el" href="camera__controller_8h_source.html#l00038">LabCameraController::reset_start_distance</a>, <a class="el" href="camera__controller_8h_source.html#l00037">LabCameraController::reset_start_pitch</a>, <a class="el" href="camera__controller_8h_source.html#l00035">LabCameraController::reset_start_target</a>, <a class="el" href="camera__controller_8h_source.html#l00036">LabCameraController::reset_start_yaw</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::target</a>, <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>, and <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::yaw_rad</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, <a class="el" href="camera__controller_8c_source.html#l00069">camera_controller_reset()</a>, <a class="el" href="main_8c_source.html#l00019">main()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, <a class="el" href="camera__controller_8c_source.html#l00075">camera_controller_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00100">camera_controller_step_animation()</a>, <a class="el" href="main_8c_source.html#l00019">main()</a>, and <a class="el" href="screenshot_8c_source.html#l00204">ui_screenshot_run_batch()</a>.</p>
 
 </div>
 </div>
@@ -262,11 +266,79 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00069">69</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00075">75</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, and <a class="el" href="camera__controller_8c_source.html#l00069">camera_controller_reset()</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, and <a class="el" href="camera__controller_8c_source.html#l00075">camera_controller_reset()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00069">camera_controller_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00119">camera_controller_update_input()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00075">camera_controller_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00100">camera_controller_step_animation()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
+
+</div>
+</div>
+<a id="acbeb72fc49c1664acbbe75873bcc916a" name="acbeb72fc49c1664acbbe75873bcc916a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acbeb72fc49c1664acbbe75873bcc916a">&#9670;&#160;</a></span>camera_controller_begin_smooth_reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void camera_controller_begin_smooth_reset </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *</td>          <td class="paramname"><span class="paramname"><em>ctrl</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Starts a smooth cubic ease-out transition back to the default 3D camera pose. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ctrl</td><td>Pointer to controller (safe no-op if NULL). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00082">82</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00082">camera_controller_begin_smooth_reset()</a>, <a class="el" href="camera__controller_8h_source.html#l00031">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00034">LabCameraController::reset_elapsed</a>, <a class="el" href="camera__controller_8h_source.html#l00038">LabCameraController::reset_start_distance</a>, <a class="el" href="camera__controller_8h_source.html#l00037">LabCameraController::reset_start_pitch</a>, <a class="el" href="camera__controller_8h_source.html#l00035">LabCameraController::reset_start_target</a>, <a class="el" href="camera__controller_8h_source.html#l00036">LabCameraController::reset_start_yaw</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::target</a>, <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>, and <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::yaw_rad</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00082">camera_controller_begin_smooth_reset()</a>, and <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>.</p>
+
+</div>
+</div>
+<a id="ac335993963c93f0ed7c3a2e914d244dd" name="ac335993963c93f0ed7c3a2e914d244dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac335993963c93f0ed7c3a2e914d244dd">&#9670;&#160;</a></span>camera_controller_step_animation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool camera_controller_step_animation </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_lab_camera_controller.html">LabCameraController</a> *</td>          <td class="paramname"><span class="paramname"><em>ctrl</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Advances any active camera transition (such as smooth reset) by dt seconds. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ctrl</td><td>Pointer to controller. </td></tr>
+    <tr><td class="paramname">dt</td><td>Frame delta time in seconds (must be positive and finite). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if an animation frame was applied, false if idle or invalid inputs. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00100">100</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+
+<p class="reference">References <a class="el" href="camera__controller_8h_source.html#l00021">CAM_RESET_DURATION_SEC</a>, <a class="el" href="camera__controller_8c_source.html#l00058">camera_controller_create()</a>, <a class="el" href="camera__controller_8c_source.html#l00075">camera_controller_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00100">camera_controller_step_animation()</a>, <a class="el" href="camera__controller_8h_source.html#l00031">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00034">LabCameraController::reset_elapsed</a>, <a class="el" href="camera__controller_8h_source.html#l00038">LabCameraController::reset_start_distance</a>, <a class="el" href="camera__controller_8h_source.html#l00037">LabCameraController::reset_start_pitch</a>, <a class="el" href="camera__controller_8h_source.html#l00035">LabCameraController::reset_start_target</a>, <a class="el" href="camera__controller_8h_source.html#l00036">LabCameraController::reset_start_yaw</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::target</a>, <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>, and <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::yaw_rad</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00100">camera_controller_step_animation()</a>, and <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>.</p>
 
 </div>
 </div>
@@ -298,11 +370,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00076">76</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00125">125</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00076">camera_controller_set_top_down()</a>, and <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00125">camera_controller_set_top_down()</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, and <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00076">camera_controller_set_top_down()</a>, <a class="el" href="camera__controller_8c_source.html#l00119">camera_controller_update_input()</a>, <a class="el" href="gui__controls_8c_source.html#l00396">gui_controls_draw()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00125">camera_controller_set_top_down()</a>, <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>, <a class="el" href="gui__controls_8c_source.html#l00430">gui_controls_draw()</a>, and <a class="el" href="screenshot_8c_source.html#l00061">ui_screenshot_prepare_state()</a>.</p>
 
 </div>
 </div>
@@ -346,11 +418,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00084">84</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00134">134</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8h_source.html#l00019">CAM_MAX_DISTANCE</a>, <a class="el" href="camera__controller_8h_source.html#l00015">CAM_MAX_PITCH_RAD</a>, <a class="el" href="camera__controller_8h_source.html#l00017">CAM_MIN_DISTANCE</a>, <a class="el" href="camera__controller_8h_source.html#l00013">CAM_MIN_PITCH_RAD</a>, <a class="el" href="camera__controller_8c_source.html#l00084">camera_controller_orbit()</a>, <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>, <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>, and <a class="el" href="camera__controller_8h_source.html#l00027">LabCameraController::yaw_rad</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8h_source.html#l00019">CAM_MAX_DISTANCE</a>, <a class="el" href="camera__controller_8h_source.html#l00015">CAM_MAX_PITCH_RAD</a>, <a class="el" href="camera__controller_8h_source.html#l00017">CAM_MIN_DISTANCE</a>, <a class="el" href="camera__controller_8h_source.html#l00013">CAM_MIN_PITCH_RAD</a>, <a class="el" href="camera__controller_8c_source.html#l00134">camera_controller_orbit()</a>, <a class="el" href="camera__controller_8h_source.html#l00031">LabCameraController::distance</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::pitch_rad</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>, <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>, and <a class="el" href="camera__controller_8h_source.html#l00029">LabCameraController::yaw_rad</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00084">camera_controller_orbit()</a>, and <a class="el" href="camera__controller_8c_source.html#l00119">camera_controller_update_input()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00134">camera_controller_orbit()</a>, and <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>.</p>
 
 </div>
 </div>
@@ -388,11 +460,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00106">106</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00161">161</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00106">camera_controller_pan()</a>, <a class="el" href="camera__controller_8h_source.html#l00026">LabCameraController::target</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00161">camera_controller_pan()</a>, <a class="el" href="camera__controller_8h_source.html#l00033">LabCameraController::resetting</a>, <a class="el" href="camera__controller_8h_source.html#l00028">LabCameraController::target</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00106">camera_controller_pan()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00161">camera_controller_pan()</a>.</p>
 
 </div>
 </div>
@@ -424,11 +496,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00119">119</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="camera__controller_8c_source.html#l00178">178</a> of file <a class="el" href="camera__controller_8c_source.html">camera_controller.c</a>.</p>
 
-<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00084">camera_controller_orbit()</a>, <a class="el" href="camera__controller_8c_source.html#l00069">camera_controller_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00076">camera_controller_set_top_down()</a>, <a class="el" href="camera__controller_8c_source.html#l00119">camera_controller_update_input()</a>, <a class="el" href="camera__controller_8h_source.html#l00030">LabCameraController::top_down_mode</a>, and <a class="el" href="validation_8c_source.html#l00060">validation_is_finite()</a>.</p>
+<p class="reference">References <a class="el" href="camera__controller_8c_source.html#l00082">camera_controller_begin_smooth_reset()</a>, <a class="el" href="camera__controller_8c_source.html#l00134">camera_controller_orbit()</a>, <a class="el" href="camera__controller_8c_source.html#l00125">camera_controller_set_top_down()</a>, <a class="el" href="camera__controller_8c_source.html#l00100">camera_controller_step_animation()</a>, <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>, <a class="el" href="camera__controller_8h_source.html#l00032">LabCameraController::top_down_mode</a>, and <a class="el" href="validation_8c_source.html#l00058">validation_is_finite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00119">camera_controller_update_input()</a>, and <a class="el" href="main_8c_source.html#l00019">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="camera__controller_8c_source.html#l00178">camera_controller_update_input()</a>, and <a class="el" href="main_8c_source.html#l00019">main()</a>.</p>
 
 </div>
 </div>

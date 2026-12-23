@@ -37,6 +37,15 @@ Color renderer_3d_wavelength_color(float wavelength_nm);
 Color renderer_3d_intensity_color(float norm_intensity, Color base_tint, unsigned char alpha);
 
 /**
+ * @brief Maps normalized detector screen intensity in [0, 1] to a wide-dynamic-range
+ *        phosphor glow color so dim side fringes and blazing central maxima stay visually distinct.
+ * @param norm_intensity Normalized screen intensity in [0.0f, 1.0f] (clamped; non-finite yields 0).
+ * @param base_tint Wavelength color tint.
+ * @return Opaque Raylib Color ranging from dark charcoal -> dim tint -> vivid tint -> white-hot peak.
+ */
+Color renderer_3d_screen_band_color(float norm_intensity, Color base_tint);
+
+/**
  * @brief Computes world-space X position of the detector screen from simulation screen_distance_m.
  * @param sim Pointer to QuantumSim (returns safe default if NULL or invalid).
  * @return World X position of the detector screen along the optical rail.

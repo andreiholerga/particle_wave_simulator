@@ -85,6 +85,10 @@ static void test_check_params_failures(void) {
     TEST_ASSERT_EQUAL_INT(VAL_ERR_EMISSION_RATE_RANGE, validation_check_params(&p).code);
 
     p = validation_default_params();
+    p.display_mode = (SimDisplayMode)2;
+    TEST_ASSERT_EQUAL_INT(VAL_ERR_DISPLAY_MODE_INVALID, validation_check_params(&p).code);
+
+    p = validation_default_params();
     p.display_mode = (SimDisplayMode)42;
     TEST_ASSERT_EQUAL_INT(VAL_ERR_DISPLAY_MODE_INVALID, validation_check_params(&p).code);
 }
@@ -111,7 +115,7 @@ static void test_clamp_params_sanitization(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, 1.5f, clamped.screen_distance_m);
     TEST_ASSERT_FLOAT_WITHIN(1e-5f, SIM_MIN_EMISSION_RATE, clamped.emission_rate);
     TEST_ASSERT_EQUAL_INT(WAVE_MODE_DOUBLE_SLIT, clamped.slit_mode);
-    TEST_ASSERT_EQUAL_INT(SIM_MODE_HYBRID, clamped.display_mode);
+    TEST_ASSERT_EQUAL_INT(SIM_MODE_WAVE, clamped.display_mode);
 
     /* Overlapping double-slit widths clamped so separation > width */
     SimParams overlap_hi = {2000.0f, 100.0f, 50.0f, 10.0f, 5000.0f, WAVE_MODE_WHICH_WAY, SIM_MODE_WAVE};
